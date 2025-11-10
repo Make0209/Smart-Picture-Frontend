@@ -20,26 +20,25 @@ import GlobalHeader from '@/components/GlobalHeader.vue'
 
 <style scoped>
 #basicLayout .footer {
-  background: #efefef;
   padding: 16px;
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
   text-align: center;
+  transition: background-color 0.3s, color 0.3s;
 }
 
 #basicLayout .content {
-  background: linear-gradient(to right, #fefefe, #fff);
   margin-bottom: 28px;
   padding: 20px;
+  transition: background-color 0.3s, color 0.3s;
 }
 
 #basicLayout .header {
   padding-inline: 20px;
   margin-bottom: 16px;
   color: unset;
-  background: white;
+  transition: background-color 0.3s, color 0.3s;
 }
-
 </style>
