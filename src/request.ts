@@ -9,7 +9,16 @@ const myAxios = axios.create({
 // 全局请求拦截器
 myAxios.interceptors.request.use(
   function (config) {
-    // Do something before request is sent
+    const token = localStorage.getItem('token');
+    if (token) {
+      // 将 token 添加到请求头
+      config.headers['Authorization'] = `Bearer ${token}`;
+
+      // 🔍 确认添加后的请求头
+      console.log('添加 Token 后的请求头:', config.headers);
+    } else {
+      console.warn('⚠️ Token 不存在！');
+    }
     return config
   },
   function (error) {

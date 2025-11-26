@@ -1,15 +1,27 @@
 <script setup lang="ts">
-import BasicLayout from '@/layout/BasicLayout.vue'
 import { health } from '@/api/mainController.ts'
-import { ref, computed, provide } from 'vue'
+import { ref, computed, provide, watch, onMounted } from 'vue'
 import { theme as antdTheme } from 'ant-design-vue'
 
 health().then((response) => {
   console.log(response)
 })
 
-// 当前主题：light 或 dark
+// 从 localStorage 读取主题，默认为 light
 const currentTheme = ref<'light' | 'dark'>('light')
+
+// 初始化主题
+onMounted(() => {
+  const savedTheme = localStorage.getItem('theme') as 'light' | 'dark' | null
+  if (savedTheme) {
+    currentTheme.value = savedTheme
+  }
+})
+
+// 监听主题变化，保存到 localStorage
+watch(currentTheme, (newTheme) => {
+  localStorage.setItem('theme', newTheme)
+}, { deep: true })
 
 // 提供主题给子组件
 provide('currentTheme', currentTheme)
@@ -26,8 +38,8 @@ const themeConfig = computed(() => ({
 <template>
   <a-config-provider :theme="themeConfig">
     <div :class="['app-container', currentTheme === 'dark' ? 'dark-theme' : 'light-theme']">
-      <!-- 主布局 -->
-      <BasicLayout />
+      <!-- 直接渲染路由，让路由决定使用哪个布局 -->
+      <router-view />
     </div>
   </a-config-provider>
 </template>
@@ -165,4 +177,49 @@ body {
 .light-theme .ant-btn-primary span {
   color: #fff !important;
 }
+
+/* ====================== 深色/浅色主题 ====================== */
+.light-theme #userAuthPage,
+.light-theme #userRegisterPage { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; }
+.dark-theme #userAuthPage,
+.dark-theme #userRegisterPage { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%) !important; }
+
+.light-theme .auth-card { background: white !important; color: #1a202c !important; }
+.dark-theme .auth-card { background: #2a2a2a !important; color: #fff !important; }
+
+.light-theme .auth-title { color: #1a202c !important; }
+.dark-theme .auth-title { color: #fff !important; }
+.light-theme .auth-subtitle { color: #718096 !important; }
+.dark-theme .auth-subtitle { color: #a0a0a0 !important; }
+
+/* ====================== 输入框统一样式 ====================== */
+.dark-theme .ant-input,
+.dark-theme .ant-input-password input,
+.dark-theme .ant-input-affix-wrapper {
+  background-color: #2a2a2a !important;
+  border-color: #444 !important;
+  color: #fff !important;
+}
+.dark-theme .ant-input::placeholder,
+.dark-theme .ant-input-password input::placeholder { color: #999 !important; }
+.dark-theme .input-icon { color: #999 !important; }
+.dark-theme .ant-input-password-icon { color: #999 !important; }
+.dark-theme .ant-input:hover,
+.dark-theme .ant-input-password:hover input,
+.dark-theme .ant-input-affix-wrapper:hover,
+.dark-theme .ant-input:focus,
+.dark-theme .ant-input-password input:focus,
+.dark-theme .ant-input-affix-wrapper:focus {
+  background-color: #2a2a2a !important;
+  border-color: #667eea !important;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1) !important;
+}
+
+/* Checkbox 深色适配 */
+.dark-theme .ant-checkbox-wrapper { color: #fff !important; }
+.dark-theme .ant-checkbox-inner { background-color: #2a2a2a !important; border-color: #444 !important; }
+.dark-theme .ant-checkbox-checked .ant-checkbox-inner { background-color: #667eea !important; border-color: #667eea !important; }
+
+/* 表单验证错误提示 */
+.dark-theme .ant-form-item-explain-error { color: #ff4d4f !important; }
 </style>

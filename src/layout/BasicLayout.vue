@@ -6,9 +6,10 @@ import GlobalHeader from '@/components/GlobalHeader.vue'
   <div id="basicLayout">
     <a-layout style="min-height: 100vh">
       <a-layout-header class="header">
-        <GlobalHeader/>
+        <GlobalHeader />
       </a-layout-header>
       <a-layout-content class="content">
+        <!-- 这里渲染需要 header/footer 的子路由 -->
         <router-view />
       </a-layout-content>
       <a-layout-footer class="footer">

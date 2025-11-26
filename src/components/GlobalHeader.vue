@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { h, ref, inject, computed } from 'vue'
 import { AlertTwoTone, HomeTwoTone } from '@ant-design/icons-vue'
-import type { MenuProps } from 'ant-design-vue'
+import { type MenuProps, message } from 'ant-design-vue'
 import { useRouter } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
+import { userLogout } from '@/api/UserController.ts'
 
 const router = useRouter()
 // 注入主题
@@ -44,6 +45,19 @@ const doMenuClick = ({ key }: { key: string }) => {
 }
 const loginUserStore = useLoginUserStore()
 loginUserStore.fetchLoginUser()
+
+async function handleLogout() {
+  try {
+    const res = await userLogout()// 注意 logout 是 async
+    if (res) {
+      loginUserStore.logout()
+      message.success('注销成功！')
+    }
+  } catch (error: any) {
+    // 如果后端有返回 message
+    message.error(error?.message || '注销失败，请稍后重试')
+  }
+}
 </script>
 
 <template>
@@ -79,11 +93,43 @@ loginUserStore.fetchLoginUser()
           </div>
           <!-- 用户登录状态 -->
           <div class="user-login-status">
-            <div v-if="loginUserStore.loginUser.id" :class="{ 'dark-text': isDark }">
-              {{ loginUserStore.loginUser.userName ?? '无名' }}
+            <!-- 情况1：用户已登录 (判断 id 是否存在) -->
+            <div v-if="loginUserStore.loginUser.id">
+              <a-dropdown trigger="hover">
+                <!-- 触发源：头像 -->
+                <a-avatar
+                  :size="30"
+                  :src="loginUserStore.loginUser.userAvatar"
+                  class="user-avatar"
+                  style="display: flex; align-items: center"
+                >
+                  <template #icon>
+                    <AntDesignOutlined />
+                  </template>
+                </a-avatar>
+
+                <!-- 悬浮弹出的菜单 -->
+                <template #overlay>
+                  <a-menu>
+                    <!-- 仅仅显示用户名 (可选，增加体验) -->
+                    <a-menu-item disabled>
+                      <span style="color: #999">你好, {{ loginUserStore.loginUser.userName }}</span>
+                    </a-menu-item>
+                    <a-menu-divider />
+                    <!-- 注销按钮 -->
+                    <a-menu-item key="logout" @click="handleLogout">
+                      <LogoutOutlined /> 退出登录
+                    </a-menu-item>
+                  </a-menu>
+                </template>
+              </a-dropdown>
             </div>
+
+            <!-- 情况2：用户未登录 -->
             <div v-else>
-              <a-button type="primary" href="/user/login">登录</a-button>
+              <router-link to="/user/login">
+                <a-button type="primary">登录</a-button>
+              </router-link>
             </div>
           </div>
         </div>
@@ -140,5 +186,14 @@ loginUserStore.fetchLoginUser()
 
 .user-login-status .dark-text {
   color: #fff;
+}
+
+.user-avatar {
+  cursor: pointer; /* 让头像鼠标变成手型 */
+  transition: all 0.3s;
+}
+
+.user-avatar:hover {
+  opacity: 0.8;
 }
 </style>
