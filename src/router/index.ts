@@ -12,14 +12,9 @@ const router = createRouter({
       component: BasicLayout,
       children: [
         {
-          path: '',
+          path: '/',
           name: '主页',
           component: HomeView,
-        },
-        {
-          path: 'about',
-          name: 'about',
-          component: () => import('../views/AboutView.vue'),
         },
         {
           path: 'admin/userManage',

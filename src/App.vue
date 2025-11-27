@@ -2,6 +2,8 @@
 import { health } from '@/api/mainController.ts'
 import { ref, computed, provide, watch, onMounted } from 'vue'
 import { theme as antdTheme } from 'ant-design-vue'
+import dayjs from 'dayjs'
+import zhCN from 'ant-design-vue/es/locale/zh_CN'
 
 health().then((response) => {
   console.log(response)
@@ -33,13 +35,17 @@ const themeConfig = computed(() => ({
       ? antdTheme.darkAlgorithm
       : antdTheme.defaultAlgorithm,
 }))
+
+dayjs.locale('zh-cn')
 </script>
 
 <template>
   <a-config-provider :theme="themeConfig">
     <div :class="['app-container', currentTheme === 'dark' ? 'dark-theme' : 'light-theme']">
       <!-- 直接渲染路由，让路由决定使用哪个布局 -->
-      <router-view />
+      <a-config-provider :locale="zhCN">
+        <router-view />
+      </a-config-provider>
     </div>
   </a-config-provider>
 </template>
@@ -146,36 +152,21 @@ body {
   text-decoration: none;
 }
 
-/* 按钮优化 */
-.dark-theme .ant-btn-primary {
-  background: #1890ff !important;
-  border-color: #1890ff !important;
-  color: #fff !important;
+
+
+/* ====================== Ghost 按钮优化（轻量级，不强制覆盖）====================== */
+/* 让 ghost 按钮自动继承主题色，只做轻微调整 */
+.ant-btn-background-ghost {
+  font-weight: 500;
 }
 
-.dark-theme .ant-btn-primary:hover {
-  background: #40a9ff !important;
-  border-color: #40a9ff !important;
-  color: #fff !important;
+.ant-btn-background-ghost:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.dark-theme .ant-btn-primary:focus {
-  background: #1890ff !important;
-  border-color: #1890ff !important;
-  color: #fff !important;
-}
-
-/* 确保按钮文字在深色模式下可见 */
-.dark-theme .ant-btn-primary span {
-  color: #fff !important;
-}
-
-.light-theme .ant-btn-primary {
-  color: #fff !important;
-}
-
-.light-theme .ant-btn-primary span {
-  color: #fff !important;
+/* 深色模式下的按钮微调 */
+.dark-theme .ant-btn-background-ghost:hover {
+  box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
 }
 
 /* ====================== 深色/浅色主题 ====================== */
@@ -222,4 +213,90 @@ body {
 
 /* 表单验证错误提示 */
 .dark-theme .ant-form-item-explain-error { color: #ff4d4f !important; }
+
+/* ====================== Ghost 按钮样式修复 ====================== */
+/* 浅色模式 - Ghost 按钮 */
+.light-theme .ant-btn-primary.ant-btn-background-ghost {
+  color: #1890ff !important;
+  border-color: #1890ff !important;
+  background: transparent !important;
+}
+
+.light-theme .ant-btn-primary.ant-btn-background-ghost:hover {
+  color: #40a9ff !important;
+  border-color: #40a9ff !important;
+  background: rgba(24, 144, 255, 0.06) !important;
+}
+
+.light-theme .ant-btn-primary.ant-btn-background-ghost span {
+  color: #1890ff !important;
+}
+
+.light-theme .ant-btn-primary.ant-btn-background-ghost:hover span {
+  color: #40a9ff !important;
+}
+
+/* 浅色模式 - Ghost 危险按钮 */
+.light-theme .ant-btn-primary.ant-btn-dangerous.ant-btn-background-ghost {
+  color: #ff4d4f !important;
+  border-color: #ff4d4f !important;
+  background: transparent !important;
+}
+
+.light-theme .ant-btn-primary.ant-btn-dangerous.ant-btn-background-ghost:hover {
+  color: #ff7875 !important;
+  border-color: #ff7875 !important;
+  background: rgba(255, 77, 79, 0.06) !important;
+}
+
+.light-theme .ant-btn-primary.ant-btn-dangerous.ant-btn-background-ghost span {
+  color: #ff4d4f !important;
+}
+
+.light-theme .ant-btn-primary.ant-btn-dangerous.ant-btn-background-ghost:hover span {
+  color: #ff7875 !important;
+}
+
+/* 深色模式 - Ghost 按钮 */
+.dark-theme .ant-btn-primary.ant-btn-background-ghost {
+  color: #1890ff !important;
+  border-color: #1890ff !important;
+  background: transparent !important;
+}
+
+.dark-theme .ant-btn-primary.ant-btn-background-ghost:hover {
+  color: #40a9ff !important;
+  border-color: #40a9ff !important;
+  background: rgba(24, 144, 255, 0.1) !important;
+}
+
+.dark-theme .ant-btn-primary.ant-btn-background-ghost span {
+  color: #1890ff !important;
+}
+
+.dark-theme .ant-btn-primary.ant-btn-background-ghost:hover span {
+  color: #40a9ff !important;
+}
+
+/* 深色模式 - Ghost 危险按钮 */
+.dark-theme .ant-btn-primary.ant-btn-dangerous.ant-btn-background-ghost {
+  color: #ff4d4f !important;
+  border-color: #ff4d4f !important;
+  background: transparent !important;
+}
+
+.dark-theme .ant-btn-primary.ant-btn-dangerous.ant-btn-background-ghost:hover {
+  color: #ff7875 !important;
+  border-color: #ff7875 !important;
+  background: rgba(255, 77, 79, 0.1) !important;
+}
+
+.dark-theme .ant-btn-primary.ant-btn-dangerous.ant-btn-background-ghost span {
+  color: #ff4d4f !important;
+}
+
+.dark-theme .ant-btn-primary.ant-btn-dangerous.ant-btn-background-ghost:hover span {
+  color: #ff7875 !important;
+}
+
 </style>
