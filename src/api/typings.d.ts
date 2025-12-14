@@ -17,6 +17,24 @@ declare namespace API {
     data?: number
   }
 
+  type BaseResponsePagePicture = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: PagePicture
+  }
+
+  type BaseResponsePagePictureVO = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: PagePictureVO
+  }
+
   type BaseResponsePageUserVO = {
     /** 状态码 */
     code?: number
@@ -24,6 +42,33 @@ declare namespace API {
     message?: string
     /** 返回体 */
     data?: PageUserVO
+  }
+
+  type BaseResponsePicture = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: Picture
+  }
+
+  type BaseResponsePictureTagCategoryVO = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: PictureTagCategoryVO
+  }
+
+  type BaseResponsePictureVO = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: PictureVO
   }
 
   type BaseResponseString = {
@@ -67,6 +112,19 @@ declare namespace API {
     id?: number
   }
 
+  type getFileParams = {
+    /** 目标文件名称 */
+    objectKey: string
+  }
+
+  type getPictureByIdParams = {
+    id: number
+  }
+
+  type getPictureVOByIdParams = {
+    id: number
+  }
+
   type getUserByIDParams = {
     /** 用户id */
     id: number
@@ -82,6 +140,34 @@ declare namespace API {
     asc?: boolean
   }
 
+  type PagePicture = {
+    records?: Picture[]
+    total?: number
+    size?: number
+    current?: number
+    orders?: OrderItem[]
+    optimizeCountSql?: any
+    searchCount?: any
+    optimizeJoinOfCountSql?: boolean
+    maxLimit?: number
+    countId?: string
+    pages?: number
+  }
+
+  type PagePictureVO = {
+    records?: PictureVO[]
+    total?: number
+    size?: number
+    current?: number
+    orders?: OrderItem[]
+    optimizeCountSql?: any
+    searchCount?: any
+    optimizeJoinOfCountSql?: boolean
+    maxLimit?: number
+    countId?: string
+    pages?: number
+  }
+
   type PageUserVO = {
     records?: UserVO[]
     total?: number
@@ -94,6 +180,146 @@ declare namespace API {
     maxLimit?: number
     countId?: string
     pages?: number
+  }
+
+  type Picture = {
+    /** id */
+    id?: number
+    /** 图片 url */
+    url?: string
+    /** 图片名称 */
+    name?: string
+    /** 简介 */
+    introduction?: string
+    /** 分类 */
+    category?: string
+    /** 标签（JSON 数组） */
+    tags?: string
+    /** 图片体积 */
+    picSize?: number
+    /** 图片宽度 */
+    picWidth?: number
+    /** 图片高度 */
+    picHeight?: number
+    /** 图片宽高比例 */
+    picScale?: number
+    /** 图片格式 */
+    picFormat?: string
+    /** 创建用户 id */
+    userId?: number
+    /** 创建时间 */
+    createTime?: string
+    /** 编辑时间 */
+    editTime?: string
+    /** 更新时间 */
+    updateTime?: string
+    /** 是否删除 */
+    isDelete?: number
+  }
+
+  type PictureEditDTO = {
+    /** id */
+    id?: number
+    /** 图片名称 */
+    name?: string
+    /** 简介 */
+    introduction?: string
+    /** 分类 */
+    category?: string
+    /** 标签 */
+    tags?: string[]
+  }
+
+  type PictureQueryDTO = {
+    /** 当前页号 */
+    current?: number
+    /** 页面大小 */
+    pageSize?: number
+    /** 排序字段 */
+    sortField?: string
+    /** 排序顺序（默认降序） */
+    sortOrder?: string
+    /** id */
+    id?: number
+    /** 图片名称 */
+    name?: string
+    /** 简介 */
+    introduction?: string
+    /** 分类 */
+    category?: string
+    /** 标签 */
+    tags?: string[]
+    /** 文件体积 */
+    picSize?: number
+    /** 图片宽度 */
+    picWidth?: number
+    /** 图片高度 */
+    picHeight?: number
+    /** 图片比例 */
+    picScale?: number
+    /** 图片格式 */
+    picFormat?: string
+    /** 搜索词（同时搜名称、简介等） */
+    searchText?: string
+    /** 用户 id */
+    userId?: number
+  }
+
+  type PictureTagCategoryVO = {
+    tagList?: string[]
+    categoryList?: string[]
+  }
+
+  type PictureUpdateDTO = {
+    /** id */
+    id?: number
+    /** 图片名称 */
+    name?: string
+    /** 简介 */
+    introduction?: string
+    /** 分类 */
+    category?: string
+    /** 标签 */
+    tags?: string[]
+  }
+
+  type PictureVO = {
+    /** id */
+    id?: number
+    /** 图片 url */
+    url?: string
+    /** 图片名称 */
+    name?: string
+    /** 简介 */
+    introduction?: string
+    /** 标签 */
+    tags?: string[]
+    /** 分类 */
+    category?: string
+    /** 文件体积 */
+    picSize?: number
+    /** 图片宽度 */
+    picWidth?: number
+    /** 图片高度 */
+    picHeight?: number
+    /** 图片比例 */
+    picScale?: number
+    /** 图片格式 */
+    picFormat?: string
+    /** 用户 id */
+    userId?: number
+    /** 创建时间 */
+    createTime?: string
+    /** 编辑时间 */
+    editTime?: string
+    /** 更新时间 */
+    updateTime?: string
+    /** 创建用户信息 */
+    user?: UserVO
+  }
+
+  type uploadPictureParams = {
+    id?: number
   }
 
   type User = {

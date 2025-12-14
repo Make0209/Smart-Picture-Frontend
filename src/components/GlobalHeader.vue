@@ -3,8 +3,10 @@ import { computed, h, inject, ref } from 'vue'
 import {
   AntDesignOutlined,
   DatabaseTwoTone,
+  FileImageTwoTone,
   HomeTwoTone,
   LogoutOutlined,
+  PictureTwoTone,
 } from '@ant-design/icons-vue'
 import { type MenuProps, message } from 'ant-design-vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -38,21 +40,45 @@ const originItems = [
     title: '用户管理',
   },
   {
-    key: 'alipay',
-    label: h('a', { href: 'https://antdv.com', target: '_blank' }, 'Navigation Four - Link'),
-    title: 'Navigation Four - Link',
+    key: '/user/add_picture', // 需要登录
+    icon: () => h(PictureTwoTone),
+    label: '创建图片',
+    title: '创建图片',
+  },
+  {
+    key: '/admin/pictureManage', // 需要 admin 权限
+    icon: () => h(FileImageTwoTone),
+    label: '图片管理',
+    title: '图片管理',
   },
 ]
 
-// 过滤菜单项
+const loginUserStore = useLoginUserStore()
+loginUserStore.fetchLoginUser()
+
+// ❗ 优化后的菜单过滤函数
 const filterMenus = (menus = [] as MenuProps['items']) => {
+  const loginUser = loginUserStore.loginUser
+  const isLoggedIn = !!loginUser?.id // 检查用户是否已登录
+
   return menus?.filter((menu) => {
-    if (menu.key.startsWith('/admin')) {
-      const loginUser = loginUserStore.loginUser
-      if (!loginUser || loginUser.userRole !== 'admin') {
-        return false
+    const key = menu.key as string // 确保 key 是字符串
+
+    // 1. 检查是否为 admin 路径
+    if (key.startsWith('/admin')) {
+      if (!isLoggedIn || loginUser.userRole !== 'admin') {
+        return false // 未登录或非 admin，隐藏
       }
     }
+
+    // 2. 检查是否为 user 路径 (需要登录)
+    if (key.startsWith('/user')) {
+      if (!isLoggedIn) {
+        return false // 未登录，隐藏
+      }
+    }
+
+    // 默认显示 (例如 "/")
     return true
   })
 }
@@ -66,8 +92,6 @@ const doMenuClick = ({ key }: { key: string }) => {
     path: key,
   })
 }
-const loginUserStore = useLoginUserStore()
-loginUserStore.fetchLoginUser()
 
 async function handleLogout() {
   try {
@@ -105,7 +129,6 @@ async function handleLogout() {
       </a-col>
       <a-col flex="auto">
         <div class="right-section">
-          <!-- 主题切换按钮 -->
           <div class="theme-switcher">
             <a-switch
               checked-children="🌙"
@@ -115,13 +138,9 @@ async function handleLogout() {
               :un-checked-value="'light'"
             />
           </div>
-          <!-- 用户登录状态 -->
           <div class="user-login-status">
-            <!-- 情况1：用户已登录 (判断 id 是否存在) -->
             <div v-if="loginUserStore.loginUser.id">
               <a-dropdown trigger="hover">
-                <!-- 触发源：头像 -->
-
                 <a-avatar
                   :size="30"
                   :src="loginUserStore.loginUser.userAvatar"
@@ -133,7 +152,6 @@ async function handleLogout() {
                   </template>
                 </a-avatar>
 
-                <!-- 悬浮弹出的菜单 -->
                 <template #overlay>
                   <a-menu>
                     <a-menu-item disabled style="padding: 5px 12px">
@@ -155,7 +173,6 @@ async function handleLogout() {
               </a-dropdown>
             </div>
 
-            <!-- 情况2：用户未登录 -->
             <div v-else>
               <router-link to="/user/login">
                 <a-button type="primary">登录</a-button>

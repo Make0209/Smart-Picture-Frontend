@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import BasicLayout from '@/layout/BasicLayout.vue'
 import UserAuthLayout from '@/layout/UserAuthLayout.vue'
+import AddPicturePage from '@/pages/user/AddPicturePage.vue'
+import PictureManagePage from '@/pages/admin/PictureManagePage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -20,6 +22,16 @@ const router = createRouter({
           path: 'admin/userManage',
           name: '用户管理',
           component: () => import('@/pages/admin/UserManagePage.vue'),
+        },
+        {
+          path: '/user/add_picture',
+          name: '创建图片',
+          component: AddPicturePage,
+        },
+        {
+          path: '/admin/pictureManage',
+          name: '图片管理',
+          component: PictureManagePage,
         },
       ],
     },
