@@ -4,7 +4,10 @@ import { ref, computed, provide, watch, onMounted } from 'vue'
 import { theme as antdTheme } from 'ant-design-vue'
 import dayjs from 'dayjs'
 import zhCN from 'ant-design-vue/es/locale/zh_CN'
+import { useLoginCheck } from '@/stores/userLoginCheck'
 
+// 直接调用，自动监听登录状态变化
+useLoginCheck()
 health().then((response) => {
   console.log(response)
 })
@@ -21,19 +24,20 @@ onMounted(() => {
 })
 
 // 监听主题变化，保存到 localStorage
-watch(currentTheme, (newTheme) => {
-  localStorage.setItem('theme', newTheme)
-}, { deep: true })
+watch(
+  currentTheme,
+  (newTheme) => {
+    localStorage.setItem('theme', newTheme)
+  },
+  { deep: true },
+)
 
 // 提供主题给子组件
 provide('currentTheme', currentTheme)
 
 // 动态主题配置
 const themeConfig = computed(() => ({
-  algorithm:
-    currentTheme.value === 'dark'
-      ? antdTheme.darkAlgorithm
-      : antdTheme.defaultAlgorithm,
+  algorithm: currentTheme.value === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
 }))
 
 dayjs.locale('zh-cn')
@@ -59,7 +63,9 @@ body {
 
 .app-container {
   min-height: 100vh;
-  transition: background-color 0.3s, color 0.3s;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
 }
 
 .light-theme {
@@ -152,8 +158,6 @@ body {
   text-decoration: none;
 }
 
-
-
 /* ====================== Ghost 按钮优化（轻量级，不强制覆盖）====================== */
 /* 让 ghost 按钮自动继承主题色，只做轻微调整 */
 .ant-btn-background-ghost {
@@ -171,17 +175,35 @@ body {
 
 /* ====================== 深色/浅色主题 ====================== */
 .light-theme #userAuthPage,
-.light-theme #userRegisterPage { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; }
+.light-theme #userRegisterPage {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
 .dark-theme #userAuthPage,
-.dark-theme #userRegisterPage { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%) !important; }
+.dark-theme #userRegisterPage {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%) !important;
+}
 
-.light-theme .auth-card { background: white !important; color: #1a202c !important; }
-.dark-theme .auth-card { background: #2a2a2a !important; color: #fff !important; }
+.light-theme .auth-card {
+  background: white !important;
+  color: #1a202c !important;
+}
+.dark-theme .auth-card {
+  background: #2a2a2a !important;
+  color: #fff !important;
+}
 
-.light-theme .auth-title { color: #1a202c !important; }
-.dark-theme .auth-title { color: #fff !important; }
-.light-theme .auth-subtitle { color: #718096 !important; }
-.dark-theme .auth-subtitle { color: #a0a0a0 !important; }
+.light-theme .auth-title {
+  color: #1a202c !important;
+}
+.dark-theme .auth-title {
+  color: #fff !important;
+}
+.light-theme .auth-subtitle {
+  color: #718096 !important;
+}
+.dark-theme .auth-subtitle {
+  color: #a0a0a0 !important;
+}
 
 /* ====================== 输入框统一样式 ====================== */
 .dark-theme .ant-input,
@@ -192,9 +214,15 @@ body {
   color: #fff !important;
 }
 .dark-theme .ant-input::placeholder,
-.dark-theme .ant-input-password input::placeholder { color: #999 !important; }
-.dark-theme .input-icon { color: #999 !important; }
-.dark-theme .ant-input-password-icon { color: #999 !important; }
+.dark-theme .ant-input-password input::placeholder {
+  color: #999 !important;
+}
+.dark-theme .input-icon {
+  color: #999 !important;
+}
+.dark-theme .ant-input-password-icon {
+  color: #999 !important;
+}
 .dark-theme .ant-input:hover,
 .dark-theme .ant-input-password:hover input,
 .dark-theme .ant-input-affix-wrapper:hover,
@@ -207,12 +235,22 @@ body {
 }
 
 /* Checkbox 深色适配 */
-.dark-theme .ant-checkbox-wrapper { color: #fff !important; }
-.dark-theme .ant-checkbox-inner { background-color: #2a2a2a !important; border-color: #444 !important; }
-.dark-theme .ant-checkbox-checked .ant-checkbox-inner { background-color: #667eea !important; border-color: #667eea !important; }
+.dark-theme .ant-checkbox-wrapper {
+  color: #fff !important;
+}
+.dark-theme .ant-checkbox-inner {
+  background-color: #2a2a2a !important;
+  border-color: #444 !important;
+}
+.dark-theme .ant-checkbox-checked .ant-checkbox-inner {
+  background-color: #667eea !important;
+  border-color: #667eea !important;
+}
 
 /* 表单验证错误提示 */
-.dark-theme .ant-form-item-explain-error { color: #ff4d4f !important; }
+.dark-theme .ant-form-item-explain-error {
+  color: #ff4d4f !important;
+}
 
 /* ====================== Ghost 按钮样式修复 ====================== */
 /* 浅色模式 - Ghost 按钮 */
@@ -298,5 +336,4 @@ body {
 .dark-theme .ant-btn-primary.ant-btn-dangerous.ant-btn-background-ghost:hover span {
   color: #ff7875 !important;
 }
-
 </style>

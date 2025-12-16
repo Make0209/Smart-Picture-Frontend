@@ -4,6 +4,7 @@ import BasicLayout from '@/layout/BasicLayout.vue'
 import UserAuthLayout from '@/layout/UserAuthLayout.vue'
 import AddPicturePage from '@/pages/user/AddPicturePage.vue'
 import PictureManagePage from '@/pages/admin/PictureManagePage.vue'
+import PictureDetailPage from '@/pages/user/PictureDetailPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -32,6 +33,12 @@ const router = createRouter({
           path: '/admin/pictureManage',
           name: '图片管理',
           component: PictureManagePage,
+        },
+        {
+          path: '/picture/:id',
+          name: '图片详情',
+          component: PictureDetailPage,
+          props: true,
         },
       ],
     },
