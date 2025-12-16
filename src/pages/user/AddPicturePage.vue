@@ -1,31 +1,23 @@
 <script setup lang="ts">
 import PictureUpload from '@/components/PictureUpload.vue'
+import UrlPictureUpload from '@/components/UrlPictureUpload.vue'
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { editPicture, getPictureVoById, listPictureTagCategory } from '@/api/PictureController.ts'
 
 const picture = ref<API.PictureVO>()
-// 状态控制：是否显示右侧表单，初始为 false
 const showForm = ref(false)
 const pictureForm = reactive<API.PictureEditDTO>({})
 const router = useRouter()
 const route = useRoute()
 
-/**
- * 图片上传成功回调
- */
 const onSuccess = (newPicture: API.PictureVO) => {
   picture.value = newPicture
   pictureForm.name = newPicture.name
-  // 关键：上传成功后显示表单
   showForm.value = true
 }
 
-/**
- * 提交表单
- * @param values
- */
 const handleSubmit = async (values: any) => {
   const pictureId = picture.value?.id
   if (!pictureId) {
@@ -49,9 +41,6 @@ const handleSubmit = async (values: any) => {
 const categoryOptions = ref<string[]>([])
 const tagOptions = ref<string[]>([])
 
-/**
- * 获取标签和分类选项
- */
 const getTagCategoryOptions = async () => {
   const res = await listPictureTagCategory()
   if (res.data.code === 0 && res.data.data) {
@@ -68,9 +57,7 @@ const getTagCategoryOptions = async () => {
   }
 }
 
-// 获取老数据
 const getOldPicture = async () => {
-  // 获取数据
   const id = route.query?.id
   if (id) {
     const res = await getPictureVoById({
@@ -83,7 +70,6 @@ const getOldPicture = async () => {
       pictureForm.introduction = data.introduction
       pictureForm.category = data.category
       pictureForm.tags = data.tags
-      // 关键：获取老数据成功后显示表单
       showForm.value = true
     }
   }
@@ -108,10 +94,14 @@ onMounted(() => {
           :style="!showForm ? 'display: flex; justify-content: center;' : ''"
         >
           <div class="upload-wrapper" :class="{ 'upload-active': picture?.url }">
+            <!-- 文件上传组件 -->
             <PictureUpload :picture="picture" :onSuccess="onSuccess" />
+
             <div class="upload-tip" v-if="!picture?.url">
               支持 JPG、PNG 格式，单张图片不超过 2MB
             </div>
+
+            <!-- 上传成功提示 -->
             <div class="upload-success-tip" v-else>图片已就绪，请填写右侧信息。</div>
           </div>
         </a-col>
@@ -166,6 +156,12 @@ onMounted(() => {
           </a-col>
         </transition>
       </a-row>
+      <UrlPictureUpload
+        v-if="!picture?.url"
+        :picture="picture"
+        @success="onSuccess"
+        class="url-upload-component"
+      />
     </a-card>
   </div>
 </template>
@@ -187,16 +183,33 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
+  align-items: center; /* 确保内部元素水平居中 */
   overflow: hidden;
   transition: all 0.3s;
 }
 
+/* URL上传组件样式 - 宽度合适，水平居中 */
+.url-upload-component {
+  width: 100%;
+  max-width: 500px; /* 增加最大宽度，例如 500px，以展示自适应效果 */
+  margin: 24px auto 0;
+}
+
+/* 添加到 UrlPictureUpload.vue 的 <style scoped> 中 */
+.ant-input-group-compact .ant-input {
+  /* 强制让输入框占据所有可用弹性空间 */
+  flex-grow: 1;
+  /* 确保其最小宽度为0，允许它收缩 */
+  min-width: 0;
+  /* 确保宽度由 flex 决定 */
+  width: auto;
+}
+
 /* 上传成功后，边框可以更明显一点 */
 .upload-active {
-  border-color: rgba(24, 144, 255, 0.5); /* 使用 Ant Design Primary Color */
-  border-style: solid; /* 变为实线 */
-  padding: 8px; /* 减小一点内边距，让图片有更多空间 */
+  border-color: rgba(24, 144, 255, 0.5);
+  border-style: solid;
+  padding: 8px;
 }
 
 .upload-wrapper:hover {
@@ -212,7 +225,7 @@ onMounted(() => {
 }
 
 .upload-success-tip {
-  color: #52c41a; /* 成功绿色 */
+  color: #52c41a;
   font-weight: bold;
 }
 
@@ -235,11 +248,11 @@ onMounted(() => {
 }
 
 .intro-textarea :deep(textarea::-webkit-scrollbar-track) {
-  background: transparent; /* 和 textarea 背景融在一起 */
+  background: transparent;
 }
 
 .intro-textarea :deep(textarea::-webkit-scrollbar-thumb) {
-  background-color: #e5e5e5; /* 浅灰色 */
+  background-color: #e5e5e5;
   border-radius: 4px;
 }
 
@@ -254,22 +267,18 @@ onMounted(() => {
 }
 
 /* ------------------- 过渡动画 ------------------- */
-/* 动画：从右侧滑入 (slide-fade) */
-/* 动画开始时的样式：完全透明且向右移动 50px */
 .slide-fade-enter-from {
   opacity: 0;
   transform: translateX(50px);
 }
 
-/* 动画结束时的样式：完全透明且向右移动 50px (用于离开动画) */
 .slide-fade-leave-to {
   opacity: 0;
   transform: translateX(50px);
 }
 
-/* 过渡效果设置 */
 .slide-fade-enter-active,
 .slide-fade-leave-active {
-  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* 使用弹性过渡曲线 */
+  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 </style>

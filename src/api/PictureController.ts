@@ -132,3 +132,18 @@ export async function pictureReview(body: API.PictureReviewDTO, options?: { [key
   })
 }
 
+/** 根据Url地址上传图片 根据Url地址上传图片 POST /picture/upload/url */
+export async function uploadPictureByUrl(
+  body: API.PictureUploadDTO,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponsePictureVO>('/picture/upload/url', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+

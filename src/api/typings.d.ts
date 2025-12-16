@@ -308,6 +308,13 @@ declare namespace API {
     tags?: string[]
   }
 
+  type PictureUploadDTO = {
+    /** 图片id */
+    id?: number
+    /** 图片url */
+    url?: string
+  }
+
   type PictureVO = {
     /** id */
     id?: number
