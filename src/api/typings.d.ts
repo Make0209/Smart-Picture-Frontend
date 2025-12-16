@@ -215,6 +215,14 @@ declare namespace API {
     updateTime?: string
     /** 是否删除 */
     isDelete?: number
+    /** 审核状态：0-待审核; 1-通过; 2-拒绝 */
+    reviewStatus?: number
+    /** 审核信息 */
+    reviewMessage?: string
+    /** 审核人 ID */
+    reviewerId?: number
+    /** 审核时间 */
+    reviewTime?: string
   }
 
   type PictureEditDTO = {
@@ -263,6 +271,23 @@ declare namespace API {
     searchText?: string
     /** 用户 id */
     userId?: number
+    /** 审核状态：0-待审核; 1-通过; 2-拒绝 */
+    reviewStatus?: number
+    /** 审核信息 */
+    reviewMessage?: string
+    /** 审核人 ID */
+    reviewerId?: number
+    /** 审核时间 */
+    reviewTime?: string
+  }
+
+  type PictureReviewDTO = {
+    /** id */
+    id?: number
+    /** 审核状态：0-待审核; 1-通过; 2-拒绝 */
+    reviewStatus?: number
+    /** 审核信息 */
+    reviewMessage?: string
   }
 
   type PictureTagCategoryVO = {

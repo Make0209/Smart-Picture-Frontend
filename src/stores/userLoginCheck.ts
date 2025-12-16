@@ -1,7 +1,7 @@
 // useLoginCheck.ts
 import { onUnmounted, ref, watch } from 'vue'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
-import { health } from '@/api/mainController' // 导入你的health接口
+import { health } from '@/api/mainController'
 import { message } from 'ant-design-vue'
 import router from '@/router'
 
@@ -20,11 +20,12 @@ export function useLoginCheck() {
 
       // 如果服务返回未登录状态
       if (response.data?.code === 40100) {
-        message.warning('登录已过期，请重新登录')
         stopHealthCheck()
         loginUserStore.logout() // 清空本地登录状态
-        window.location.href = `/user/login?redirect=${window.location.href}`
-        await router.push('/')
+
+        // 直接跳转到主页
+        await router.replace('/')
+        message.warning('登录已过期，请重新登录')
       }
     } catch (error) {
       console.error('健康检查失败:', error)
@@ -36,14 +37,14 @@ export function useLoginCheck() {
 
   // 启动定时检查（每隔2分钟）
   const startHealthCheck = () => {
-    if (intervalId.value) return // 防止重复启动
+    if (intervalId.value) return
 
     intervalId.value = setInterval(
       () => {
         checkLoginStatus()
       },
       2 * 60 * 1000,
-    ) // 2分钟 = 120000毫秒
+    )
   }
 
   // 停止定时检查
@@ -58,14 +59,13 @@ export function useLoginCheck() {
   watch(
     () => loginUserStore.loginUser.userName,
     (newUserName) => {
-      // 如果登录成功（userName 不是 '未登录'）
       if (newUserName && newUserName !== '未登录') {
         startHealthCheck()
       } else {
-        // 如果退出登录，停止检查
         stopHealthCheck()
       }
     },
+    { immediate: true }, // 立即执行一次检查
   )
 
   // 组件卸载时停止检查
@@ -80,19 +80,3 @@ export function useLoginCheck() {
     isChecking,
   }
 }
-
-// -------------------------------------------
-
-// App.vue 使用示例
-// <template>
-//   <div id="app">
-//     <router-view />
-//   </div>
-// </template>
-
-// <script setup lang="ts">
-// import { useLoginCheck } from '@/hooks/useLoginCheck'
-//
-// // 使用 Hook，自动监听登录状态变化
-// useLoginCheck()
-// </script>

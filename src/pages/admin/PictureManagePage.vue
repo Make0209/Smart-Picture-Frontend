@@ -1,8 +1,270 @@
+<template>
+  <div id="pictureManagePage">
+    <a-flex justify="space-between">
+      <h2>图片管理</h2>
+      <a-button type="primary" href="/user/add_picture" target="_blank">
+        <span style="color: white">+ 创建图片</span>
+      </a-button>
+    </a-flex>
+
+    <a-form layout="inline" :model="searchParams" @finish="doSearch" style="margin-bottom: 20px">
+      <a-form-item label="关键词" name="searchText">
+        <a-input v-model:value="searchParams.searchText" placeholder="名称/简介/ID" allow-clear />
+      </a-form-item>
+      <a-form-item label="分类" name="category">
+        <a-input v-model:value="searchParams.category" placeholder="请输入分类" allow-clear />
+      </a-form-item>
+      <a-form-item label="标签" name="tags">
+        <a-select
+          v-model:value="searchParams.tags"
+          mode="tags"
+          placeholder="请输入标签"
+          style="min-width: 180px"
+          allow-clear
+        />
+      </a-form-item>
+      <a-form-item label="审核状态" name="reviewStatus">
+        <a-select
+          v-model:value="searchParams.reviewStatus"
+          :options="PIC_REVIEW_STATUS_OPTIONS"
+          placeholder="请输入审核状态"
+          style="min-width: 180px"
+          allow-clear
+        />
+      </a-form-item>
+
+      <a-form-item>
+        <a-button type="primary" html-type="submit">搜索</a-button>
+      </a-form-item>
+    </a-form>
+
+    <a-table
+      :columns="columns"
+      :data-source="dataList"
+      :pagination="pagination"
+      :loading="loading"
+      @change="doTableChange"
+      :scroll="{ x: 1210 }"
+    >
+      <template #bodyCell="{ column, record }">
+        <template v-if="column.key === 'id'">
+          <a-tooltip :title="record.id">
+            <span class="ellipsis-text">{{ record.id }}</span>
+          </a-tooltip>
+        </template>
+
+        <template v-else-if="column.key === 'url'">
+          <div class="image-cell-wrapper">
+            <a-image :src="record.url" :width="100" :height="100" class="image-preview-wrapper" />
+          </div>
+        </template>
+
+        <template v-else-if="column.key === 'name'">
+          <a-tooltip :title="record.name">
+            <span class="ellipsis-text">{{ record.name }}</span>
+          </a-tooltip>
+        </template>
+
+        <template v-else-if="column.key === 'introduction'">
+          <a-dropdown v-if="record.introduction && record.introduction.length > 10">
+            <span class="ellipsis-text">{{ record.introduction }}</span>
+            <template #overlay>
+              <a-menu>
+                <a-menu-item disabled>
+                  <div style="max-width: 300px; word-wrap: break-word; white-space: normal">
+                    {{ record.introduction }}
+                  </div>
+                </a-menu-item>
+              </a-menu>
+            </template>
+          </a-dropdown>
+          <a-tooltip v-else :title="record.introduction || '-'">
+            <span class="ellipsis-text">{{ record.introduction || '-' }}</span>
+          </a-tooltip>
+        </template>
+
+        <template v-else-if="column.key === 'category'">
+          <a-tag v-if="record.category" :color="getCategoryColor(record.category)">
+            {{ record.category }}
+          </a-tag>
+          <span v-else>-</span>
+        </template>
+
+        <template v-else-if="column.key === 'tags'">
+          <a-space wrap>
+            <a-tag v-for="tag in JSON.parse(record.tags || '[]')" :key="tag" color="blue">
+              {{ tag }}
+            </a-tag>
+          </a-space>
+        </template>
+
+        <template v-else-if="column.key === 'picInfo'">
+          <div>格式: {{ record.picFormat || '-' }}</div>
+          <div>尺寸: {{ record.picWidth || '?' }}x{{ record.picHeight || '?' }}</div>
+          <div>大小: {{ (record.picSize / 1024).toFixed(2) }}KB</div>
+        </template>
+
+        <!-- 审核状态和审核信息合并 -->
+        <template v-else-if="column.key === 'reviewStatus'">
+          <div class="review-status-wrapper">
+            <!-- 状态标签 -->
+            <!-- 待处理 -->
+            <a-tag
+              v-if="record.reviewStatus === PIC_REVIEW_STATUS_ENUM.REVIEWING"
+              color="processing"
+              style="cursor: pointer; margin-bottom: 4px"
+              @click="toggleReviewDetail(record.id)"
+            >
+              <template #icon>
+                <SyncOutlined spin />
+              </template>
+              待审核
+            </a-tag>
+
+            <!-- 通过 / 拒绝 -->
+            <a-tag
+              v-else
+              :color="getReviewStatusColor(record.reviewStatus)"
+              style="cursor: pointer; margin-bottom: 4px"
+              @click="toggleReviewDetail(record.id)"
+            >
+              <template #icon>
+                <component :is="getReviewStatusIcon(record.reviewStatus)" />
+              </template>
+              {{ PIC_REVIEW_STATUS_MAP[record.reviewStatus] }}
+            </a-tag>
+
+            <!-- 简略信息 -->
+            <div class="review-brief" v-if="!expandedReviewRows.has(record.id)">
+              <div class="review-brief-text">审核人: {{ record.reviewerId || '-' }}</div>
+              <a-button
+                type="link"
+                size="small"
+                @click="toggleReviewDetail(record.id)"
+                style="padding: 0; height: auto"
+              >
+                展开详情 <DownOutlined style="font-size: 10px" />
+              </a-button>
+            </div>
+
+            <!-- 详细信息 -->
+            <div v-else class="review-detail-expanded">
+              <a-divider style="margin: 8px 0" />
+              <div class="review-detail-item">
+                <span class="review-label">审核人:</span>
+                <span class="review-value">{{ record.reviewerId || '-' }}</span>
+              </div>
+              <div class="review-detail-item">
+                <span class="review-label">审核时间:</span>
+                <span class="review-value">{{ formatDateTime(record.reviewTime) }}</span>
+              </div>
+              <div class="review-detail-item">
+                <span class="review-label">审核信息:</span>
+                <span class="review-value">{{ record.reviewMessage || '-' }}</span>
+              </div>
+              <a-button
+                type="link"
+                size="small"
+                @click="toggleReviewDetail(record.id)"
+                style="padding: 0; height: auto; margin-top: 4px"
+              >
+                收起 <UpOutlined style="font-size: 10px" />
+              </a-button>
+            </div>
+          </div>
+        </template>
+
+        <template v-else-if="column.key === 'createTime'">
+          <a-tooltip :title="record.createTime">
+            <span class="ellipsis-text">{{ formatDateTime(record.createTime) }}</span>
+          </a-tooltip>
+        </template>
+
+        <template v-else-if="column.key === 'action'">
+          <div class="action-buttons-grid">
+            <!-- 通过 -->
+            <a-button
+              size="small"
+              class="btn-pass"
+              :disabled="record.reviewStatus === PIC_REVIEW_STATUS_ENUM.PASS"
+              @click="handleReview(record, PIC_REVIEW_STATUS_ENUM.PASS)"
+            >
+              <CheckOutlined />
+              通过
+            </a-button>
+
+            <!-- 拒绝 -->
+            <a-button
+              size="small"
+              class="btn-reject"
+              danger
+              :disabled="record.reviewStatus === PIC_REVIEW_STATUS_ENUM.REJECT"
+              @click="handleReview(record, PIC_REVIEW_STATUS_ENUM.REJECT)"
+            >
+              <CloseOutlined />
+              拒绝
+            </a-button>
+
+            <!-- 编辑（始终可用） -->
+            <a-button
+              size="small"
+              class="btn-edit"
+              :href="`/user/add_picture?id=${record.id}`"
+              target="_blank"
+            >
+              <EditOutlined />
+              编辑
+            </a-button>
+
+            <!-- 删除（始终可用） -->
+            <a-popconfirm
+              placement="topRight"
+              ok-text="确定"
+              cancel-text="取消"
+              @confirm="doDelete(record.id)"
+            >
+              <template #title>
+                <div class="delete-confirm">
+                  <p class="delete-confirm-title">确定要删除该图片吗？</p>
+                  <p class="delete-confirm-subtitle">图片名称: {{ record.name }}</p>
+                </div>
+              </template>
+
+              <a-button size="small" class="btn-delete" danger>
+                <DeleteOutlined />
+                删除
+              </a-button>
+            </a-popconfirm>
+          </div>
+        </template>
+      </template>
+    </a-table>
+  </div>
+</template>
+
 <script setup lang="ts">
-import { deletePicture, listPictureByPage } from '@/api/PictureController.ts'
+import { deletePicture, listPictureByPage, pictureReview } from '@/api/PictureController.ts'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import dayjs from 'dayjs'
+import {
+  PIC_REVIEW_STATUS_ENUM,
+  PIC_REVIEW_STATUS_MAP,
+  PIC_REVIEW_STATUS_OPTIONS,
+} from '@/constans/picture.ts'
+import {
+  CheckCircleOutlined,
+  CheckOutlined,
+  ClockCircleOutlined,
+  CloseCircleOutlined,
+  CloseOutlined,
+  DeleteOutlined,
+  DownOutlined,
+  EditOutlined,
+  SyncOutlined,
+  UpOutlined,
+} from '@ant-design/icons-vue'
+
 /**
  * 格式化日期时间
  * @param dateTimeStr
@@ -23,7 +285,56 @@ const getCategoryColor = (category: string): string => {
   return colors[categoryHash % colors.length]
 }
 
-// 优化后的表格列定义
+/**
+ * 获取审核状态颜色
+ * @param status
+ */
+const getReviewStatusColor = (status: number): string => {
+  switch (status) {
+    case PIC_REVIEW_STATUS_ENUM.PASS:
+      return 'success'
+    case PIC_REVIEW_STATUS_ENUM.REJECT:
+      return 'error'
+    case PIC_REVIEW_STATUS_ENUM.REVIEWING:
+      return 'processing'
+    default:
+      return 'default'
+  }
+}
+
+/**
+ * 获取审核状态图标
+ * @param status
+ */
+const getReviewStatusIcon = (status: number) => {
+  switch (status) {
+    case PIC_REVIEW_STATUS_ENUM.PASS:
+      return CheckCircleOutlined
+    case PIC_REVIEW_STATUS_ENUM.REJECT:
+      return CloseCircleOutlined
+    case PIC_REVIEW_STATUS_ENUM.REVIEWING:
+      return SyncOutlined
+    default:
+      return ClockCircleOutlined
+  }
+}
+
+// 展开/收起审核详情的行
+const expandedReviewRows = ref<Set<number>>(new Set())
+
+/**
+ * 切换审核详情显示
+ * @param recordId
+ */
+const toggleReviewDetail = (recordId: number) => {
+  if (expandedReviewRows.value.has(recordId)) {
+    expandedReviewRows.value.delete(recordId)
+  } else {
+    expandedReviewRows.value.add(recordId)
+  }
+}
+
+// 优化后的表格列定义 - 移除审核信息列
 const columns = [
   {
     title: 'ID',
@@ -75,6 +386,14 @@ const columns = [
     customHeaderCell: () => ({ style: { textAlign: 'center' } }),
   },
   {
+    title: '审核状态',
+    dataIndex: 'reviewStatus',
+    key: 'reviewStatus',
+    width: 200,
+    align: 'center',
+    customHeaderCell: () => ({ style: { textAlign: 'center' } }),
+  },
+  {
     title: '图片信息',
     dataIndex: 'picInfo',
     key: 'picInfo',
@@ -94,7 +413,7 @@ const columns = [
   {
     title: '操作',
     key: 'action',
-    width: 130,
+    width: 150,
     fixed: 'right',
     align: 'center',
     customHeaderCell: () => ({ style: { textAlign: 'center' } }),
@@ -189,141 +508,24 @@ const doDelete = async (id: number) => {
     message.error('删除失败')
   }
 }
+
+const handleReview = async (record: API.Picture, reviewStatus: number) => {
+  const reviewMessage =
+    reviewStatus === PIC_REVIEW_STATUS_ENUM.PASS ? '管理员操作通过' : '管理员操作拒绝'
+  const res = await pictureReview({
+    id: record.id,
+    reviewStatus,
+    reviewMessage,
+  })
+  if (res.data.code === 0) {
+    message.success('审核操作成功')
+    // 重新获取列表
+    await fetchData()
+  } else {
+    message.error('审核操作失败，' + res.data.message)
+  }
+}
 </script>
-
-<template>
-  <div id="pictureManagePage">
-    <a-flex justify="space-between">
-      <h2>图片管理</h2>
-      <a-button type="primary" href="/add_picture" target="_blank">
-        <span style = "color: white">+ 创建图片</span>
-      </a-button>
-    </a-flex>
-
-    <a-form layout="inline" :model="searchParams" @finish="doSearch" style="margin-bottom: 20px">
-      <a-form-item label="关键词" name="searchText">
-        <a-input v-model:value="searchParams.searchText" placeholder="名称/简介/ID" allow-clear />
-      </a-form-item>
-      <a-form-item label="分类" name="category">
-        <a-input v-model:value="searchParams.category" placeholder="请输入分类" allow-clear />
-      </a-form-item>
-      <a-form-item label="标签" name="tags">
-        <a-select
-          v-model:value="searchParams.tags"
-          mode="tags"
-          placeholder="请输入标签"
-          style="min-width: 180px"
-          allow-clear
-        />
-      </a-form-item>
-      <a-form-item>
-        <a-button type="primary" html-type="submit">搜索</a-button>
-      </a-form-item>
-    </a-form>
-
-    <a-table
-      :columns="columns"
-      :data-source="dataList"
-      :pagination="pagination"
-      :loading="loading"
-      @change="doTableChange"
-      :scroll="{ x: 1210 }"
-    >
-      <template #bodyCell="{ column, record }">
-        <template v-if="column.key === 'id'">
-          <a-tooltip :title="record.id">
-            <span class="ellipsis-text">{{ record.id }}</span>
-          </a-tooltip>
-        </template>
-
-        <template v-else-if="column.key === 'url'">
-          <div class="image-cell-wrapper">
-            <a-image :src="record.url" :width="100" :height="100" class="image-preview-wrapper" />
-          </div>
-        </template>
-
-        <template v-else-if="column.key === 'name'">
-          <a-tooltip :title="record.name">
-            <span class="ellipsis-text">{{ record.name }}</span>
-          </a-tooltip>
-        </template>
-
-        <template v-else-if="column.key === 'introduction'">
-          <a-dropdown v-if="record.introduction && record.introduction.length > 10">
-            <span class="ellipsis-text">{{ record.introduction }}</span>
-            <template #overlay>
-              <a-menu>
-                <a-menu-item disabled>
-                  <div style="max-width: 300px; word-wrap: break-word; white-space: normal">
-                    {{ record.introduction }}
-                  </div>
-                </a-menu-item>
-              </a-menu>
-            </template>
-          </a-dropdown>
-          <a-tooltip v-else :title="record.introduction || '-'">
-            <span class="ellipsis-text">{{ record.introduction || '-' }}</span>
-          </a-tooltip>
-        </template>
-
-        <template v-else-if="column.key === 'category'">
-          <a-tag v-if="record.category" :color="getCategoryColor(record.category)">
-            {{ record.category }}
-          </a-tag>
-          <span v-else>-</span>
-        </template>
-
-        <template v-else-if="column.key === 'tags'">
-          <a-space wrap>
-            <a-tag v-for="tag in JSON.parse(record.tags || '[]')" :key="tag" color="blue">
-              {{ tag }}
-            </a-tag>
-          </a-space>
-        </template>
-
-        <template v-else-if="column.key === 'picInfo'">
-          <div>格式: {{ record.picFormat || '-' }}</div>
-          <div>尺寸: {{ record.picWidth || '?' }}x{{ record.picHeight || '?' }}</div>
-          <div>大小: {{ (record.picSize / 1024).toFixed(2) }}KB</div>
-        </template>
-
-        <template v-else-if="column.key === 'createTime'">
-          <a-tooltip :title="record.createTime">
-            <span class="ellipsis-text">{{ formatDateTime(record.createTime) }}</span>
-          </a-tooltip>
-        </template>
-
-        <template v-else-if="column.key === 'action'">
-          <a-space :size="8">
-            <a-button
-              type="primary"
-              ghost
-              size="small"
-              :href="`/add_picture?id=${record.id}`"
-              target="_blank"
-            >
-              编辑
-            </a-button>
-            <a-popconfirm
-              placement="topRight"
-              ok-text="确定"
-              cancel-text="取消"
-              @confirm="doDelete(record.id)"
-            >
-              <template #title>
-                <div class="delete-confirm">
-                  <p class="delete-confirm-title">确定要删除该图片吗？</p>
-                  <p class="delete-confirm-subtitle">图片名称: {{ record.name }}</p>
-                </div>
-              </template>
-              <a-button type="primary" danger ghost size="small"> 删除 </a-button>
-            </a-popconfirm>
-          </a-space>
-        </template>
-      </template>
-    </a-table>
-  </div>
-</template>
 
 <style scoped>
 .ellipsis-text {
@@ -351,14 +553,14 @@ const doDelete = async (id: number) => {
 /* 仅图片列需要 Flex 居中，确保图片在固定高度的单元格内居中 */
 #pictureManagePage :deep(.ant-table-tbody > tr > td[data-column-key='url']) {
   display: flex;
-  align-items: center; /* 垂直居中 */
-  justify-content: center; /* 水平居中 */
+  align-items: center;
+  justify-content: center;
 }
 
 /* 恢复其他列的默认 display 行为，并设置垂直居中 */
 #pictureManagePage :deep(.ant-table-tbody > tr > td:not([data-column-key='url'])) {
   display: table-cell;
-  vertical-align: middle; /* 确保内容在单元格内垂直居中 */
+  vertical-align: middle;
   padding-top: 8px;
   padding-bottom: 8px;
 }
@@ -376,14 +578,14 @@ const doDelete = async (id: number) => {
   border-radius: 8px;
   overflow: hidden;
   cursor: zoom-in;
-  background-color: #f7f7f7; /* 填充空白区域 */
+  background-color: #f7f7f7;
 }
 
 /* 关键：让 a-image 内部的 img 使用 object-fit: contain，避免挤压 */
 #pictureManagePage :deep(.image-preview-wrapper .ant-image-img) {
   width: 100px !important;
   height: 100px !important;
-  object-fit: contain !important; /* 保持图片比例，不裁剪不拉伸 */
+  object-fit: contain !important;
   display: block !important;
 }
 
@@ -415,5 +617,58 @@ const doDelete = async (id: number) => {
   margin: 8px 0 0 0;
   font-size: 12px;
   opacity: 0.7;
+}
+
+/* --- 优化后的操作按钮样式（网格布局） --- */
+.action-buttons-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  width: 100%;
+}
+
+.action-buttons-grid .a-button {
+  font-size: 12px;
+}
+
+/* --- 审核状态和信息合并样式 --- */
+.review-status-wrapper {
+  text-align: left;
+  padding: 4px 0;
+}
+
+.review-brief {
+  margin-top: 4px;
+  padding: 4px 0;
+}
+
+.review-brief-text {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 2px;
+}
+
+.review-detail-expanded {
+  margin-top: 4px;
+  padding: 4px 0;
+}
+
+.review-detail-item {
+  display: flex;
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.review-label {
+  font-weight: 500;
+  color: #666;
+  min-width: 70px;
+  flex-shrink: 0;
+}
+
+.review-value {
+  color: #333;
+  word-break: break-all;
 }
 </style>

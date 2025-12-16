@@ -13,9 +13,6 @@ myAxios.interceptors.request.use(
     if (token) {
       // 将 token 添加到请求头
       config.headers['Authorization'] = `Bearer ${token}`;
-
-      // 🔍 确认添加后的请求头
-      console.log('添加 Token 后的请求头:', config.headers);
     } else {
       console.warn('⚠️ Token 不存在！');
     }

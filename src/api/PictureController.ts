@@ -120,3 +120,15 @@ export async function uploadPicture(params: API.uploadPictureParams, file: File)
   })
 }
 
+/** 图片审核接口 图片审核接口 POST /picture/review */
+export async function pictureReview(body: API.PictureReviewDTO, options?: { [key: string]: any }) {
+  return request<API.BaseResponseBoolean>('/picture/review', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
