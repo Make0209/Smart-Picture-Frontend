@@ -188,7 +188,6 @@ onMounted(() => {
             <template #cover>
               <img :src="picture.url" :alt="picture.name" class="card-cover-img" />
             </template>
-
             <a-card-meta :title="picture.name">
               <template #description>
                 <div class="card-meta-tags">
@@ -229,28 +228,50 @@ onMounted(() => {
   margin-right: 8px;
 }
 
-/* 列表容器：flex wrap 实现响应式网格 */
+/* 列表容器：模拟 a-list 的 gutter: 16 (左右负 margin 抵消 padding) */
 .list-row-container {
   display: flex;
   flex-wrap: wrap;
-  margin-left: -8px;
-  margin-right: -8px;
+  margin-left: -8px; /* gutter / 2 */
+  margin-right: -8px; /* gutter / 2 */
 }
 
-/* 单列项：使用宽度百分比控制响应式列数 */
+/* 单列项：严格匹配 :grid="{ xs: 1, sm: 2, md: 3, lg: 4, xl: 5, xxl: 6 }" */
 .picture-col-item {
   box-sizing: border-box;
-  padding-left: 8px;
-  padding-right: 8px;
-  margin-bottom: 16px;
-  width: 100%;
+  padding-left: 8px; /* gutter / 2 */
+  padding-right: 8px; /* gutter / 2 */
+  margin-bottom: 16px; /* gutter */
+  width: 100%; /* xs: 1 */
 }
 
-@media (min-width: 576px) { .picture-col-item { width: 50%; } }
-@media (min-width: 768px) { .picture-col-item { width: 33.3333%; } }
-@media (min-width: 992px) { .picture-col-item { width: 25%; } }
-@media (min-width: 1200px) { .picture-col-item { width: 20%; } }
-@media (min-width: 1600px) { .picture-col-item { width: 16.6667%; } }
+/* md: 3 */
+@media (min-width: 768px) {
+  .picture-col-item {
+    width: 33.33333333%;
+  }
+}
+
+/* lg: 4 */
+@media (min-width: 992px) {
+  .picture-col-item {
+    width: 25%;
+  }
+}
+
+/* xl: 5 */
+@media (min-width: 1200px) {
+  .picture-col-item {
+    width: 20%;
+  }
+}
+
+/* xxl: 6 */
+@media (min-width: 1600px) {
+  .picture-col-item {
+    width: 16.66666667%;
+  }
+}
 
 /* 卡片封面图片 */
 .card-cover-img {

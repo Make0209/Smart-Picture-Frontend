@@ -2,10 +2,23 @@
   <div id="pictureManagePage">
     <a-flex justify="space-between">
       <h2>图片管理</h2>
-      <a-button type="primary" href="/user/add_picture" target="_blank">
-        <span style="color: white">+ 创建图片</span>
-      </a-button>
+      <a-space>
+        <a-button type="primary" href="/user/add_picture" target="_blank">
+          <span style="color: white">+ 创建图片</span>
+        </a-button>
+        <a-button type="primary" ghost @click="openBatchModal"> + 批量创建图片 </a-button>
+      </a-space>
     </a-flex>
+
+    <a-modal
+      v-model:open="batchModalVisible"
+      title="批量创建图片"
+      :footer="null"
+      destroy-on-close
+      centered
+    >
+      <AddPictureBatchPage @onSuccess="onBatchSuccess" />
+    </a-modal>
 
     <a-form layout="inline" :model="searchParams" @finish="doSearch" style="margin-bottom: 20px">
       <a-form-item label="关键词" name="searchText">
@@ -264,6 +277,7 @@ import {
   SyncOutlined,
   UpOutlined,
 } from '@ant-design/icons-vue'
+import AddPictureBatchPage from '@/pages/admin/AddPictureBatchPage.vue'
 
 /**
  * 格式化日期时间
@@ -525,6 +539,23 @@ const handleReview = async (record: API.Picture, reviewStatus: number) => {
     message.error('审核操作失败，' + res.data.message)
   }
 }
+
+// --- 新增逻辑开始 ---
+const batchModalVisible = ref(false)
+
+// 打开弹窗
+const openBatchModal = () => {
+  batchModalVisible.value = true
+}
+
+// 子组件操作成功后的回调
+const onBatchSuccess = () => {
+  // 1. 关闭弹窗
+  batchModalVisible.value = false
+  // 2. 刷新列表 (调用你原本写好的获取数据方法)
+  fetchData()
+}
+// --- 新增逻辑结束 ---
 </script>
 
 <style scoped>

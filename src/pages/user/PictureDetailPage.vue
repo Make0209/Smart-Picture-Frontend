@@ -56,7 +56,7 @@ const canEdit = computed(() => {
 
 // 编辑
 const doEdit = () => {
-  router.push('/add_picture?id=' + picture.value.id)
+  router.push('/user/add_picture?id=' + picture.value.id)
 }
 
 // 删除

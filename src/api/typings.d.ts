@@ -8,6 +8,15 @@ declare namespace API {
     data?: boolean
   }
 
+  type BaseResponseInteger = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: number
+  }
+
   type BaseResponseLong = {
     /** 状态码 */
     code?: number
@@ -308,11 +317,22 @@ declare namespace API {
     tags?: string[]
   }
 
+  type PictureUploadByBatchDTO = {
+    /** 搜索关键词 */
+    searchText?: string
+    /** 抓取数量 */
+    count?: number
+    /** 图片保存前缀 */
+    namePrefix?: string
+  }
+
   type PictureUploadDTO = {
     /** 图片id */
     id?: number
     /** 图片url */
     url?: string
+    /** 文件名称 */
+    fileName?: string
   }
 
   type PictureVO = {
