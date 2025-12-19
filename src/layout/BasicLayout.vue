@@ -27,19 +27,30 @@ import GlobalHeader from '@/components/GlobalHeader.vue'
   left: 0;
   right: 0;
   text-align: center;
-  transition: background-color 0.3s, color 0.3s;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+
+  /* --- 新增以下属性 --- */
+  z-index: 999; /* 确保层级最高 */
+  background: rgba(255, 255, 255, 0.9); /* 建议添加背景色，防止内容透视（根据你的主题调整颜色） */
+  backdrop-filter: blur(8px); /* 可选：增加毛玻璃效果，提升美观度 */
 }
 
 #basicLayout .content {
   margin-bottom: 28px;
   padding: 20px;
-  transition: background-color 0.3s, color 0.3s;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
 }
 
 #basicLayout .header {
   padding-inline: 20px;
   margin-bottom: 16px;
   color: unset;
-  transition: background-color 0.3s, color 0.3s;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
 }
 </style>
