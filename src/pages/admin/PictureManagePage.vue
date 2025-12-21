@@ -67,7 +67,7 @@
         </template>
 
         <template v-else-if="column.key === 'url'">
-          <div class="image-cell-wrapper">
+          <div class="image-cell-wrapper" >
             <a-image :src="record.url" :width="100" :height="100" class="image-preview-wrapper" />
           </div>
         </template>

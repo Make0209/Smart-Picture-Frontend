@@ -6,17 +6,7 @@ import { listPictureTagCategory, listPictureVoByPage } from '@/api/PictureContro
 import { useRouter } from 'vue-router'
 import { TagsOutlined } from '@ant-design/icons-vue'
 
-// 可选的类型声明
-interface PictureVO {
-  id: number
-  url: string
-  name: string
-  category?: string
-  tags?: string[] | string
-  introduction?: string
-}
-
-const dataList = ref<PictureVO[]>([])
+const dataList = ref<API.PictureVO[]>([])
 const total = ref(0)
 const loading = ref(true)
 const listLoading = ref(true) // 新增：控制动画重新渲染
@@ -123,7 +113,7 @@ const doSearch = () => {
 
 // 跳转详情
 const router = useRouter()
-const doClickPicture = (picture: PictureVO) => {
+const doClickPicture = (picture: API.PictureVO) => {
   router.push({ path: `/picture/${picture.id}` })
 }
 
@@ -186,7 +176,12 @@ onMounted(() => {
         >
           <a-card hoverable class="animated-card">
             <template #cover>
-              <img :src="picture.url" :alt="picture.name" class="card-cover-img" />
+              <img
+                :src="picture.thumbnailUrl ?? picture.url"
+                :alt="picture.name"
+                class="card-cover-img"
+                loading="lazy"
+              />
             </template>
             <a-card-meta :title="picture.name">
               <template #description>

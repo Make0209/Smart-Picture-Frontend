@@ -232,6 +232,8 @@ declare namespace API {
     reviewerId?: number
     /** 审核时间 */
     reviewTime?: string
+    /** 缩略图url */
+    thumbnailUrl?: string
   }
 
   type PictureEditDTO = {
@@ -368,6 +370,8 @@ declare namespace API {
     updateTime?: string
     /** 创建用户信息 */
     user?: UserVO
+    /** 缩略图url */
+    thumbnailUrl?: string
   }
 
   type uploadPictureParams = {
