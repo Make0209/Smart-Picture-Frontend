@@ -2,7 +2,7 @@
 // 数据 & 依赖
 import { computed, onMounted, reactive, ref, nextTick } from 'vue'
 import { message } from 'ant-design-vue'
-import { listPictureTagCategory, listPictureVoByPage } from '@/api/PictureController.ts'
+import { listPictureTagCategory, listPictureVoByPageWithCache } from '@/api/PictureController.ts'
 import { useRouter } from 'vue-router'
 import { TagsOutlined } from '@ant-design/icons-vue'
 
@@ -69,7 +69,7 @@ const fetchData = async () => {
     })
     if (activeTags.length) params.tags = activeTags
 
-    const res = await listPictureVoByPage(params)
+    const res = await listPictureVoByPageWithCache(params)
     if (res.data.data) {
       // 确保 tags 字段为数组
       dataList.value = (res.data.data.records ?? []).map((item: any) => {

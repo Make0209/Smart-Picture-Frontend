@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { health } from '@/api/mainController.ts'
+import { health } from '@/api/MainController.ts'
 import { ref, computed, provide, watch, onMounted } from 'vue'
 import { theme as antdTheme } from 'ant-design-vue'
 import dayjs from 'dayjs'
@@ -22,6 +22,8 @@ onMounted(() => {
     currentTheme.value = savedTheme
   }
 })
+// 提供主题给所有子组件（包括 Sider）
+provide('currentTheme', currentTheme)
 
 // 监听主题变化，保存到 localStorage
 watch(

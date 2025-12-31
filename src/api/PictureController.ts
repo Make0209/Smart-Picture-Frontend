@@ -162,3 +162,18 @@ export async function uploadPictureByBatch(
   })
 }
 
+/** 采用多级缓存分页获取图片VO对象 分页获取图片VO对象 POST /picture/list/page/vo/cache */
+export async function listPictureVoByPageWithCache(
+  body: API.PictureQueryDTO,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponsePagePictureVO>('/picture/list/page/vo/cache', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+

@@ -6,6 +6,9 @@ import AddPicturePage from '@/pages/user/AddPicturePage.vue'
 import PictureManagePage from '@/pages/admin/PictureManagePage.vue'
 import PictureDetailPage from '@/pages/user/PictureDetailPage.vue'
 import AddPictureBatchPage from '@/pages/admin/AddPictureBatchPage.vue'
+import SpaceManagerPage from '@/pages/admin/SpaceManagerPage.vue'
+import AddSpacePage from '@/pages/user/AddSpacePage.vue'
+import MySpacePage from '@/pages/user/MySpacePage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -36,6 +39,11 @@ const router = createRouter({
           component: PictureManagePage,
         },
         {
+          path: '/admin/spaceManage',
+          name: '空间管理',
+          component: SpaceManagerPage,
+        },
+        {
           path: '/picture/:id',
           name: '图片详情',
           component: PictureDetailPage,
@@ -45,6 +53,16 @@ const router = createRouter({
           path: '/admin/add_picture/batch',
           name: '批量创建图片',
           component: AddPictureBatchPage,
+        },
+        {
+          path: '/user/add_space',
+          name: '创建空间',
+          component: AddSpacePage,
+        },
+        {
+          path: '/user/my_space',
+          name: '我的空间',
+          component: MySpacePage,
         },
       ],
     },

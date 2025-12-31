@@ -17,6 +17,15 @@ declare namespace API {
     data?: number
   }
 
+  type BaseResponseListSpaceLevelVO = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: SpaceLevelVO[]
+  }
+
   type BaseResponseLong = {
     /** 状态码 */
     code?: number
@@ -42,6 +51,24 @@ declare namespace API {
     message?: string
     /** 返回体 */
     data?: PagePictureVO
+  }
+
+  type BaseResponsePageSpace = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: PageSpace
+  }
+
+  type BaseResponsePageSpaceVO = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: PageSpaceVO
   }
 
   type BaseResponsePageUserVO = {
@@ -78,6 +105,24 @@ declare namespace API {
     message?: string
     /** 返回体 */
     data?: PictureVO
+  }
+
+  type BaseResponseSpace = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: Space
+  }
+
+  type BaseResponseSpaceVO = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: SpaceVO
   }
 
   type BaseResponseString = {
@@ -134,6 +179,14 @@ declare namespace API {
     id: number
   }
 
+  type getSpaceByIdParams = {
+    id: number
+  }
+
+  type getSpaceVOByIdParams = {
+    id: number
+  }
+
   type getUserByIDParams = {
     /** 用户id */
     id: number
@@ -165,6 +218,34 @@ declare namespace API {
 
   type PagePictureVO = {
     records?: PictureVO[]
+    total?: number
+    size?: number
+    current?: number
+    orders?: OrderItem[]
+    optimizeCountSql?: any
+    searchCount?: any
+    optimizeJoinOfCountSql?: boolean
+    maxLimit?: number
+    countId?: string
+    pages?: number
+  }
+
+  type PageSpace = {
+    records?: Space[]
+    total?: number
+    size?: number
+    current?: number
+    orders?: OrderItem[]
+    optimizeCountSql?: any
+    searchCount?: any
+    optimizeJoinOfCountSql?: boolean
+    maxLimit?: number
+    countId?: string
+    pages?: number
+  }
+
+  type PageSpaceVO = {
+    records?: SpaceVO[]
     total?: number
     size?: number
     current?: number
@@ -234,6 +315,8 @@ declare namespace API {
     reviewTime?: string
     /** 缩略图url */
     thumbnailUrl?: string
+    /** 空间 id（为空表示公共空间） */
+    spaceId?: number
   }
 
   type PictureEditDTO = {
@@ -290,6 +373,10 @@ declare namespace API {
     reviewerId?: number
     /** 审核时间 */
     reviewTime?: string
+    /** 空间 id（为空表示公共空间） */
+    spaceId?: number
+    /** 是否只查询spaceId为null的数据 */
+    nullSpaceId?: boolean
   }
 
   type PictureReviewDTO = {
@@ -335,6 +422,8 @@ declare namespace API {
     url?: string
     /** 文件名称 */
     fileName?: string
+    /** 空间 id（为空表示公共空间） */
+    spaceId?: number
   }
 
   type PictureVO = {
@@ -372,6 +461,117 @@ declare namespace API {
     user?: UserVO
     /** 缩略图url */
     thumbnailUrl?: string
+  }
+
+  type Space = {
+    /** id */
+    id?: number
+    /** 空间名称 */
+    spaceName?: string
+    /** 空间级别：0-普通版 1-专业版 2-旗舰版 */
+    spaceLevel?: number
+    /** 空间图片的最大总大小 */
+    maxSize?: number
+    /** 空间图片的最大数量 */
+    maxCount?: number
+    /** 当前空间下图片的总大小 */
+    totalSize?: number
+    /** 当前空间下的图片数量 */
+    totalCount?: number
+    /** 创建用户 id */
+    userId?: number
+    /** 创建时间 */
+    createTime?: string
+    /** 编辑时间 */
+    editTime?: string
+    /** 更新时间 */
+    updateTime?: string
+    /** 是否删除 */
+    isDelete?: number
+  }
+
+  type SpaceAddDTO = {
+    /** 空间名称 */
+    spaceName?: string
+    /** 空间级别：0-普通版 1-专业版 2-旗舰版 */
+    spaceLevel?: number
+  }
+
+  type SpaceEditDTO = {
+    /** 空间 id */
+    id?: number
+    /** 空间名称 */
+    spaceName?: string
+  }
+
+  type SpaceLevelVO = {
+    /** 值 */
+    value?: number
+    /** 描述 */
+    text?: string
+    /** 最大数量 */
+    maxCount?: number
+    /** 最大容量 */
+    maxSize?: number
+  }
+
+  type SpaceQueryDTO = {
+    /** 当前页号 */
+    current?: number
+    /** 页面大小 */
+    pageSize?: number
+    /** 排序字段 */
+    sortField?: string
+    /** 排序顺序（默认降序） */
+    sortOrder?: string
+    /** id */
+    id?: number
+    /** 用户 id */
+    userId?: number
+    /** 空间名称 */
+    spaceName?: string
+    /** 空间级别：0-普通版 1-专业版 2-旗舰版 */
+    spaceLevel?: number
+  }
+
+  type SpaceUpdateDTO = {
+    /** id */
+    id?: number
+    /** 空间名称 */
+    spaceName?: string
+    /** 空间级别：0-普通版 1-专业版 2-旗舰版 */
+    spaceLevel?: number
+    /** 空间图片的最大总大小 */
+    maxSize?: number
+    /** 空间图片的最大数量 */
+    maxCount?: number
+  }
+
+  type SpaceVO = {
+    /** id */
+    id?: number
+    /** 空间名称 */
+    spaceName?: string
+    /** 空间级别：0-普通版 1-专业版 2-旗舰版 */
+    spaceLevel?: number
+    /** 空间图片的最大总大小 */
+    maxSize?: number
+    /** 空间图片的最大数量 */
+    maxCount?: number
+    /** 当前空间下图片的总大小 */
+    totalSize?: number
+    /** 当前空间下的图片数量 */
+    totalCount?: number
+    /** 创建用户 id */
+    userId?: number
+    /** 创建时间 */
+    createTime?: string
+    /** 编辑时间 */
+    editTime?: string
+    /** 更新时间 */
+    updateTime?: string
+    /** 创建用户信息 */
+    user?: UserVO
   }
 
   type uploadPictureParams = {

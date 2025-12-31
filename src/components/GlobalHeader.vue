@@ -2,11 +2,13 @@
 import { computed, h, inject, ref } from 'vue'
 import {
   AntDesignOutlined,
+  BuildTwoTone,
   DatabaseTwoTone,
   FileImageTwoTone,
   HomeTwoTone,
   LogoutOutlined,
   PictureTwoTone,
+  CloudOutlined,
 } from '@ant-design/icons-vue'
 import { type MenuProps, message } from 'ant-design-vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -50,6 +52,12 @@ const originItems = [
     icon: () => h(FileImageTwoTone),
     label: '图片管理',
     title: '图片管理',
+  },
+  {
+    key: '/admin/spaceManage', // 需要 admin 权限
+    icon: () => h(BuildTwoTone),
+    label: '空间管理',
+    title: '空间管理',
   },
 ]
 
@@ -163,6 +171,12 @@ async function handleLogout() {
                           style="color: #999; max-width: 75px; display: inline-block"
                         />
                       </a-tooltip>
+                    </a-menu-item>
+                    <a-menu-item>
+                      <router-link to="/my_space">
+                        <CloudOutlined />
+                        我的空间
+                      </router-link>
                     </a-menu-item>
                     <a-menu-divider />
                     <a-menu-item key="logout" @click="handleLogout">

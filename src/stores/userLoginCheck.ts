@@ -1,7 +1,7 @@
 // useLoginCheck.ts
 import { onUnmounted, ref, watch } from 'vue'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
-import { health } from '@/api/mainController'
+import { health } from '@/api/MainController.ts'
 import { message } from 'ant-design-vue'
 import router from '@/router'
 
