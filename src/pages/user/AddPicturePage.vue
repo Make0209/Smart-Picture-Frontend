@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PictureUpload from '@/components/PictureUpload.vue'
 import UrlPictureUpload from '@/components/UrlPictureUpload.vue'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { editPicture, getPictureVoById, listPictureTagCategory } from '@/api/PictureController.ts'
@@ -26,6 +26,7 @@ const handleSubmit = async (values: any) => {
   }
   const res = await editPicture({
     id: pictureId,
+    spaceId: spaceId.value,
     ...values,
   })
   if (res.data.code === 0 && res.data.data) {
@@ -79,6 +80,12 @@ onMounted(() => {
   getTagCategoryOptions()
   getOldPicture()
 })
+
+// 空间 id
+// ✅ 修复：直接返回字符串，不要转换
+const spaceId = computed(() => {
+  return (route.query?.spaceId as string) ?? undefined
+})
 </script>
 
 <template>
@@ -86,6 +93,10 @@ onMounted(() => {
     <h2 style="margin-bottom: 16px">
       {{ route.query?.id ? '修改图片' : '创建图片' }}
     </h2>
+    <a-typography-paragraph v-if="spaceId" type="secondary">
+      保存至空间：<a :href="`/user/space/${spaceId}`" target="_blank">{{ spaceId }}</a>
+    </a-typography-paragraph>
+
     <a-card :bordered="false">
       <a-row :gutter="[24, 24]">
         <a-col
@@ -95,7 +106,7 @@ onMounted(() => {
         >
           <div class="upload-wrapper" :class="{ 'upload-active': picture?.url }">
             <!-- 文件上传组件 -->
-            <PictureUpload :picture="picture" :onSuccess="onSuccess" />
+            <PictureUpload :picture="picture" :spaceId="spaceId" :onSuccess="onSuccess" />
 
             <div class="upload-tip" v-if="!picture?.url">
               支持 JPG、PNG 格式，单张图片不超过 2MB
@@ -159,6 +170,7 @@ onMounted(() => {
       <UrlPictureUpload
         v-if="!picture?.url"
         :picture="picture"
+        :spaceId="spaceId"
         @success="onSuccess"
         class="url-upload-component"
       />

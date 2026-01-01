@@ -466,6 +466,7 @@ const fetchData = async () => {
   try {
     const res = await listPictureByPage({
       ...searchParams,
+      nullSpaceId: false,
       tags:
         Array.isArray(searchParams.tags) && searchParams.tags.length > 0
           ? searchParams.tags
@@ -477,6 +478,7 @@ const fetchData = async () => {
     } else {
       message.error('获取数据失败，' + res.data.message)
     }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
     message.error('获取数据失败')
   } finally {

@@ -5,7 +5,7 @@ import { deletePicture, getPictureVoById } from '@/api/PictureController.ts'
 import { downloadImage, formatSize } from '@/utils'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
 import { useRouter } from 'vue-router' // 引入 useRouter
-import { EditOutlined, DeleteOutlined, DownloadOutlined } from '@ant-design/icons-vue'
+import { DeleteOutlined, DownloadOutlined, EditOutlined } from '@ant-design/icons-vue'
 
 const props = defineProps<{
   id: string | number
@@ -18,7 +18,7 @@ const loginUserStore = useLoginUserStore()
 // 获取图片详情
 const fetchPictureDetail = async () => {
   try {
-    const res = await getPictureVoById({
+    const res = await getPictureVoById(<API.getPictureVOByIdParams>{
       id: props.id,
     })
     if (res.data.code === 0 && res.data.data) {
@@ -70,7 +70,7 @@ const doDelete = async () => {
     if (res.data.code === 0) {
       message.success('删除成功')
       // 删除成功后跳转到主页 (使用 replace 防止用户点回退键又回到该页)
-      router.replace('/')
+      router.back()
     } else {
       message.error('删除失败')
       // 失败时不跳转，保留在当前页
@@ -172,7 +172,6 @@ const doDownload = () => {
   margin: 0 auto;
   padding: 20px;
 }
-
 
 .custom-descriptions :deep(.ant-descriptions-item-content) {
   /* 强制内容为单行，并隐藏溢出部分 */

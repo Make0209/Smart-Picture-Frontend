@@ -44,6 +44,7 @@ const previewUrl = ref<string>('')
 
 interface Props {
   picture?: API.PictureVO
+  spaceId?: number | undefined
   onSuccess?: (newPicture: API.PictureVO) => void
 }
 const props = defineProps<Props>()
@@ -93,19 +94,26 @@ const handleConfirmUpload = async () => {
 
   loading.value = true
   try {
-    const params = props.picture ? { id: props.picture.id } : {}
+    // 构造后端需要的 params（根据你的后端定义，可能 id/spaceId 是通过 query 传，也可能是 DTO 传）
+    // 如果后端 @RequestPart("data") 已经包含了这些，这里传空对象即可
+    const params: API.uploadPictureParams = {
+      id: props.picture?.id,
+      spaceId: props.spaceId,
+    }
+
+    // 传入文件对象
     const res = await uploadPicture(params, selectedFile.value)
 
     if (res.data.code === 0 && res.data.data) {
       message.success('图片上传成功')
       props.onSuccess?.(res.data.data)
-      // 上传成功后清除选择状态
       selectedFile.value = null
       previewUrl.value = ''
     } else {
       message.error('图片上传失败，' + res.data.message)
     }
   } catch (error) {
+    console.error(error)
     message.error('图片上传失败')
   } finally {
     loading.value = false

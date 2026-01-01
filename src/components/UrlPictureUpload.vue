@@ -3,16 +3,18 @@ import { ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { uploadPictureByUrl } from '@/api/PictureController.ts'
 
-// ✅ 正确定义 props
 interface Props {
   picture?: API.PictureVO
+  spaceId?: number | undefined
+  onSuccess?: (newPicture: API.PictureVO) => void
 }
 
 const props = withDefaults(defineProps<Props>(), {
   picture: undefined,
+  spaceId: undefined,
+  onSuccess: undefined,
 })
 
-// ✅ 定义 emits
 const emit = defineEmits<{
   success: [picture: API.PictureVO]
 }>()
@@ -20,19 +22,15 @@ const emit = defineEmits<{
 const loading = ref<boolean>(false)
 const fileUrl = ref<string>('')
 
-/**
- * 上传
- */
 const handleUpload = async () => {
-  // 验证 URL
   if (!fileUrl.value || !fileUrl.value.trim()) {
     message.warning('请输入图片 URL')
     return
   }
 
-  // URL 格式验证
   try {
     new URL(fileUrl.value)
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (e) {
     message.error('请输入有效的 URL 地址')
     return
@@ -40,24 +38,17 @@ const handleUpload = async () => {
 
   loading.value = true
   try {
-    // ✅ 修复：字段名改为 url
-    const params: API.PictureUploadDTO = {
-      url: fileUrl.value,
-    }
+    const params: any = props.picture ? { id: props.picture.id } : {}
+    params.spaceId = props.spaceId
+    params.url = fileUrl.value
 
-    // 如果是编辑模式，传入 id
-    if (props.picture?.id) {
-      params.id = props.picture.id
-    }
-
-    const res = await uploadPictureByUrl(params)
+    const res = await uploadPictureByUrl(params, {})
 
     if (res.data.code === 0 && res.data.data) {
       message.success('图片上传成功')
-      // ✅ 修复：使用 emit 传递给父组件
       emit('success', res.data.data)
-      // 清空输入框
       fileUrl.value = ''
+      props.onSuccess?.(res.data.data)
     } else {
       message.error('图片上传失败，' + res.data.message)
     }
@@ -69,7 +60,6 @@ const handleUpload = async () => {
   }
 }
 
-// 按 Enter 键提交
 const handleKeyPress = (e: KeyboardEvent) => {
   if (e.key === 'Enter') {
     handleUpload()
@@ -92,7 +82,6 @@ const handleKeyPress = (e: KeyboardEvent) => {
       </a-button>
     </a-input-group>
 
-    <!-- ✅ 修复：使用 props.picture -->
     <div v-if="props.picture?.url" class="preview-container">
       <p class="preview-label">当前图片：</p>
       <img :src="props.picture.url" alt="预览图片" class="preview-image" />

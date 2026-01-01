@@ -30,9 +30,9 @@ const checkUserSpace = async () => {
   if (res.data.code === 0) {
     if (res.data.data?.records?.length > 0) {
       const space = res.data.data.records[0]
-      await router.replace(`/space/${space.id}`)
+      await router.replace(`/user/space/${space.id}`)
     } else {
-      await router.replace('/add_space')
+      await router.replace('/user/add_space')
       message.warn('请先创建空间')
     }
   } else {

@@ -173,7 +173,7 @@ async function handleLogout() {
                       </a-tooltip>
                     </a-menu-item>
                     <a-menu-item>
-                      <router-link to="/my_space">
+                      <router-link to="/user/my_space">
                         <CloudOutlined />
                         我的空间
                       </router-link>

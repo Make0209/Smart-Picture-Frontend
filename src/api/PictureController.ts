@@ -1,6 +1,6 @@
-// @ts-ignore
 /* eslint-disable */
 import { request } from '@/request'
+import type { UnwrapRef } from 'vue'
 
 /** 删除图片 删除图片 POST /picture/delete */
 export async function deletePicture(body: API.DeleteRequest, options?: { [key: string]: any }) {
@@ -71,10 +71,33 @@ export async function listPictureByPage(
   })
 }
 
-/** 分页获取图片VO对象 分页获取图片VO对象 POST /picture/list/page/vo */
+/** 分页获取图片VO对象 POST /picture/list/page/vo */
 export async function listPictureVoByPage(
-  body: API.PictureQueryDTO,
-  options?: { [key: string]: any },
+  body: {
+    spaceId: string | number | UnwrapRef<API.PictureQueryDTO['spaceId']>
+    current?: UnwrapRef<API.PictureQueryDTO['current']>
+    pageSize?: UnwrapRef<API.PictureQueryDTO['pageSize']>
+    sortField?: UnwrapRef<API.PictureQueryDTO['sortField']>
+    sortOrder?: UnwrapRef<API.PictureQueryDTO['sortOrder']>
+    id?: UnwrapRef<API.PictureQueryDTO['id']>
+    name?: UnwrapRef<API.PictureQueryDTO['name']>
+    introduction?: UnwrapRef<API.PictureQueryDTO['introduction']>
+    category?: UnwrapRef<API.PictureQueryDTO['category']>
+    tags?: UnwrapRef<API.PictureQueryDTO['tags']>
+    picSize?: UnwrapRef<API.PictureQueryDTO['picSize']>
+    picWidth?: UnwrapRef<API.PictureQueryDTO['picWidth']>
+    picHeight?: UnwrapRef<API.PictureQueryDTO['picHeight']>
+    picScale?: UnwrapRef<API.PictureQueryDTO['picScale']>
+    picFormat?: UnwrapRef<API.PictureQueryDTO['picFormat']>
+    searchText?: UnwrapRef<API.PictureQueryDTO['searchText']>
+    userId?: UnwrapRef<API.PictureQueryDTO['userId']>
+    reviewStatus?: UnwrapRef<API.PictureQueryDTO['reviewStatus']>
+    reviewMessage?: UnwrapRef<API.PictureQueryDTO['reviewMessage']>
+    reviewerId?: UnwrapRef<API.PictureQueryDTO['reviewerId']>
+    reviewTime?: UnwrapRef<API.PictureQueryDTO['reviewTime']>
+    nullSpaceId?: UnwrapRef<API.PictureQueryDTO['nullSpaceId']>
+  },
+  options?: { [p: string]: any },
 ) {
   return request<API.BaseResponsePagePictureVO>('/picture/list/page/vo', {
     method: 'POST',
@@ -106,17 +129,38 @@ export async function updatePicture(body: API.PictureUpdateDTO, options?: { [key
   })
 }
 
-/** 【管理员】上传图片 【管理员】上传图片 POST /picture/upload */
-export async function uploadPicture(params: API.uploadPictureParams, file: File) {
+/** 上传图片 上传图片 POST /picture/upload */
+export async function uploadPicture(
+  params: API.uploadPictureParams, // 这里的 params 对应 url 上的参数（如 id, spaceId）
+  file: File, // 明确传入文件对象
+  options?: { [key: string]: any },
+) {
+  // 1. 创建 FormData 对象
   const formData = new FormData()
+
+  // 2. 添加文件部分（对应后端的 @RequestPart("file")）
   formData.append('file', file)
+
+  // 3. 如果有其他 DTO 数据（对应后端的 @RequestPart("data")）
+  // 注意：Spring 的 @RequestPart 接收非文件对象时，通常需要指定 Blob 类型并设置 type 为 application/json
+  const pictureUploadDTO = {
+    id: params.id,
+    spaceId: params.spaceId,
+    // ... 其他属性
+  }
+  formData.append(
+    'data',
+    new Blob([JSON.stringify(pictureUploadDTO)], {
+      type: 'application/json',
+    }),
+  )
 
   return request<API.BaseResponsePictureVO>('/picture/upload', {
     method: 'POST',
-    params,
+    // ❌ 不要在这里写 'Content-Type': 'application/json'
+    // 让浏览器自动设置 Content-Type 为 multipart/form-data 及其 boundary
     data: formData,
-    // ❗ 不要写 Content-Type
-    // axios 会自动设置 multipart/form-data; boundary=...
+    ...(options || {}),
   })
 }
 

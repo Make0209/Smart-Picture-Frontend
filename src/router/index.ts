@@ -9,6 +9,7 @@ import AddPictureBatchPage from '@/pages/admin/AddPictureBatchPage.vue'
 import SpaceManagerPage from '@/pages/admin/SpaceManagerPage.vue'
 import AddSpacePage from '@/pages/user/AddSpacePage.vue'
 import MySpacePage from '@/pages/user/MySpacePage.vue'
+import SpaceDetailPage from '@/pages/user/SpaceDetailPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -63,6 +64,12 @@ const router = createRouter({
           path: '/user/my_space',
           name: '我的空间',
           component: MySpacePage,
+        },
+        {
+          path: '/user/space/:id',
+          name: '空间详情',
+          component: SpaceDetailPage,
+          props: true,
         },
       ],
     },
