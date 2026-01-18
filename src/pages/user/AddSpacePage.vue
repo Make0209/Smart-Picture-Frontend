@@ -135,7 +135,7 @@ const handleSubmit = async () => {
 
     if (res.data.code === 0) {
       message.success('操作成功')
-      router.push(`/space/${res.data.data || route.query.id}`)
+      await router.push(`/space/${res.data.data || route.query.id}`)
     } else {
       message.error('操作失败：' + res.data.message)
     }

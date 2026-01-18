@@ -16,7 +16,7 @@
       </a-select>
     </a-form-item>
     <a-form-item>
-      <a-button type="primary" html-type="submit">搜索</a-button>
+      <a-button type="primary" html-type="submit"><SearchOutlined /> 搜索</a-button>
     </a-form-item>
   </a-form>
 
@@ -140,6 +140,7 @@
 import { message } from 'ant-design-vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { listUserVoByPage, userDelete } from '@/api/UserController.ts'
+import { SearchOutlined} from '@ant-design/icons-vue'
 
 const columns = [
   {

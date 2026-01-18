@@ -4,9 +4,11 @@
       <h2>图片管理</h2>
       <a-space>
         <a-button type="primary" href="/user/add_picture" target="_blank">
-          <span style="color: white">+ 创建图片</span>
+          <span style="color: white"><PlusOutlined /> 创建图片</span>
         </a-button>
-        <a-button type="primary" ghost @click="openBatchModal"> + 批量创建图片 </a-button>
+        <a-button type="primary" ghost @click="openBatchModal"
+          ><PlusOutlined /> 批量创建图片
+        </a-button>
       </a-space>
     </a-flex>
 
@@ -20,7 +22,12 @@
       <AddPictureBatchPage @onSuccess="onBatchSuccess" />
     </a-modal>
 
-    <a-form layout="inline" :model="searchParams" @finish="doSearch" style="margin-bottom: 20px">
+    <a-form
+      layout="inline"
+      :model="searchParams"
+      @finish="doSearch"
+      style="margin-bottom: 20px; padding-top: 10px"
+    >
       <a-form-item label="关键词" name="searchText">
         <a-input v-model:value="searchParams.searchText" placeholder="名称/简介/ID" allow-clear />
       </a-form-item>
@@ -47,7 +54,7 @@
       </a-form-item>
 
       <a-form-item>
-        <a-button type="primary" html-type="submit">搜索</a-button>
+        <a-button type="primary" html-type="submit"><SearchOutlined /> 搜索</a-button>
       </a-form-item>
     </a-form>
 
@@ -67,7 +74,7 @@
         </template>
 
         <template v-else-if="column.key === 'url'">
-          <div class="image-cell-wrapper" >
+          <div class="image-cell-wrapper">
             <a-image :src="record.url" :width="100" :height="100" class="image-preview-wrapper" />
           </div>
         </template>
@@ -276,6 +283,8 @@ import {
   EditOutlined,
   SyncOutlined,
   UpOutlined,
+  PlusOutlined,
+  SearchOutlined,
 } from '@ant-design/icons-vue'
 import AddPictureBatchPage from '@/pages/admin/AddPictureBatchPage.vue'
 

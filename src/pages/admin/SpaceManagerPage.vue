@@ -4,7 +4,7 @@
       <h2>空间管理</h2>
       <a-space>
         <a-button type="primary" @click="openCreateModal">
-          <span style="color: white">+ 创建空间</span>
+          <span style="color: white"><PlusOutlined /> 创建空间</span>
         </a-button>
       </a-space>
     </a-flex>
@@ -26,7 +26,7 @@
         <a-input v-model:value="searchParams.userId" placeholder="请输入用户 ID" allow-clear />
       </a-form-item>
       <a-form-item>
-        <a-button type="primary" html-type="submit">搜索</a-button>
+        <a-button type="primary" html-type="submit"><SearchOutlined /> 搜索</a-button>
       </a-form-item>
     </a-form>
 
@@ -178,7 +178,7 @@ import {
 import { SPACE_LEVEL_ENUM, SPACE_LEVEL_MAP, SPACE_LEVEL_OPTIONS } from '@/constans/space.ts'
 import { formatSize } from '@/utils'
 import dayjs from 'dayjs'
-import { DeleteOutlined, EditOutlined } from '@ant-design/icons-vue'
+import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons-vue'
 
 // --- 表格列定义 (优化样式) ---
 const columns = [

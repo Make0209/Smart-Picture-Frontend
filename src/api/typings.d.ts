@@ -377,6 +377,14 @@ declare namespace API {
     spaceId?: number
     /** 是否只查询spaceId为null的数据 */
     nullSpaceId?: boolean
+    /**
+     * 编辑开始时间
+     */
+    startEditTime?: string
+    /**
+     * 编辑结束时间
+     */
+    endEditTime?: string
   }
 
   type PictureReviewDTO = {
