@@ -34,3 +34,5 @@ coverage
 
 # Vitest
 __screenshots__/
+/.continue/agents/new-config.yaml
+/.continue/prompts/new-prompt.md

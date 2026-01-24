@@ -150,14 +150,14 @@ const picFormatOptions = [
         </a-col>
 
         <a-col :xs="12" :sm="8" :md="4" :lg="4">
-          <a-form-item label="最小宽">
-            <a-input-number v-model:value="searchParams.picWidth" style="width: 100%" />
+          <a-form-item label="最小宽度">
+            <a-input-number v-model:value="searchParams.picWidth" style="width: 100%" placeholder="输入最小宽度" />
           </a-form-item>
         </a-col>
 
         <a-col :xs="12" :sm="8" :md="4" :lg="4">
-          <a-form-item label="最小高">
-            <a-input-number v-model:value="searchParams.picHeight" style="width: 100%" />
+          <a-form-item label="最小高度">
+            <a-input-number v-model:value="searchParams.picHeight" style="width: 100%" placeholder="输入最小高度" />
           </a-form-item>
         </a-col>
 

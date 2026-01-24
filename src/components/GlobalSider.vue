@@ -41,7 +41,20 @@ const router = useRouter()
 const route = useRoute()
 
 const collapsed = ref(false)
-const current = ref<string[]>([route.path])
+const current = ref<string[]>([])
+
+/**
+ * Map actual route path to menu item key.
+ * - Any `/user/space/:id` route should highlight the "我的空间" menu item.
+ * - You can extend this mapping if other routes should be grouped under a menu item.
+ */
+const getMenuKeyFromRoute = (path: string) => {
+  if (path.startsWith('/user/space')) {
+    return '/user/my_space'
+  }
+  // default: use path directly (root "/" or other exact paths)
+  return path
+}
 
 const menuItems = computed(() => [
   {
@@ -59,7 +72,7 @@ const menuItems = computed(() => [
 ])
 
 watchEffect(() => {
-  current.value = [route.path]
+  current.value = [getMenuKeyFromRoute(route.path)]
 })
 
 const doMenuClick = ({ key }: { key: string }) => {
