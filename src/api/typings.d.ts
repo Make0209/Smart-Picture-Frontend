@@ -17,6 +17,24 @@ declare namespace API {
     data?: number
   }
 
+  type BaseResponseListImageSearchResult = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: ImageSearchResult[]
+  }
+
+  type BaseResponseListPictureVO = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: PictureVO[]
+  }
+
   type BaseResponseListSpaceLevelVO = {
     /** 状态码 */
     code?: number
@@ -197,6 +215,13 @@ declare namespace API {
     id: number
   }
 
+  type ImageSearchResult = {
+    /** 缩略图地址 */
+    thumbUrl?: string
+    /** 来源地址 */
+    fromUrl?: string
+  }
+
   type OrderItem = {
     column?: string
     asc?: boolean
@@ -317,6 +342,8 @@ declare namespace API {
     thumbnailUrl?: string
     /** 空间 id（为空表示公共空间） */
     spaceId?: number
+    /** 图片主色调 */
+    picColor?: string
   }
 
   type PictureEditDTO = {
@@ -377,13 +404,9 @@ declare namespace API {
     spaceId?: number
     /** 是否只查询spaceId为null的数据 */
     nullSpaceId?: boolean
-    /**
-     * 编辑开始时间
-     */
+    /** 开始编辑时间 */
     startEditTime?: string
-    /**
-     * 编辑结束时间
-     */
+    /** 结束编辑时间 */
     endEditTime?: string
   }
 
@@ -397,7 +420,9 @@ declare namespace API {
   }
 
   type PictureTagCategoryVO = {
+    /** 标签列表 */
     tagList?: string[]
+    /** 分类列表 */
     categoryList?: string[]
   }
 
@@ -469,6 +494,20 @@ declare namespace API {
     user?: UserVO
     /** 缩略图url */
     thumbnailUrl?: string
+    /** 图片主色调 */
+    picColor?: string
+  }
+
+  type SearchPictureByColorDTO = {
+    /** 图片主色调 */
+    picColor?: string
+    /** 空间 id */
+    spaceId?: number
+  }
+
+  type SearchPictureByPictureDTO = {
+    /** 图片id */
+    pictureId?: number
   }
 
   type Space = {
@@ -583,7 +622,8 @@ declare namespace API {
   }
 
   type uploadPictureParams = {
-    id?: number
+    /** 目标文件 */
+    file: any
   }
 
   type User = {

@@ -2,12 +2,13 @@
 import { onMounted, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { getSpaceVoById } from '@/api/SpaceController.ts'
-import { listPictureVoByPage } from '@/api/PictureController.ts'
+import { listPictureVoByPage, searchPictureByColor } from '@/api/PictureController.ts'
 import { formatSize } from '@/utils'
 import PictureList from '@/components/PictureList.vue'
 import PictureSearchForm from '@/components/PictureSearchForm.vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
 import { SPACE_LEVEL_ENUM } from '@/constans/space.ts'
+import { ColorPicker } from 'vue3-colorpicker'
 
 const props = defineProps<{
   id: string | number
@@ -72,7 +73,6 @@ const onSearch = (newSearchParams: API.PictureQueryDTO) => {
 // 获取数据
 const fetchData = async () => {
   loading.value = true
-  // 转换搜索参数
   const params = {
     spaceId: props.id,
     ...searchParams.value,
@@ -80,9 +80,25 @@ const fetchData = async () => {
   try {
     const res = await listPictureVoByPage(params)
     if (res.data.code === 0 && res.data.data) {
-      dataList.value = res.data.data.records ?? []
-      // 关键修改点：使用 Number() 强制转换，确保传给组件的是数字类型
+      // ✅ 关键修改：确保每个图片对象都包含 spaceId
+      // ⚠️ 重要：使用字符串格式，避免大整数精度丢失
+      dataList.value = (res.data.data.records ?? []).map((picture) => ({
+        ...picture,
+        // 确保 spaceId 是字符串格式，避免 Number 类型的精度问题
+        spaceId: picture.spaceId ? String(picture.spaceId) : String(props.id),
+      }))
       total.value = Number(res.data.data.total) ?? 0
+
+      console.log('✅ 图片列表已加载，spaceId:', props.id)
+      if (dataList.value.length > 0) {
+        console.log(
+          '📋 示例图片数据 spaceId:',
+          dataList.value[0].spaceId,
+          '(类型:',
+          typeof dataList.value[0].spaceId,
+          ')',
+        )
+      }
     } else {
       message.error('获取数据失败，' + res.data.message)
     }
@@ -92,7 +108,6 @@ const fetchData = async () => {
   loading.value = false
 }
 
-// 优化：允许参数为 undefined，增加代码健壮性
 const getSpaceLevelColor = (level: number | undefined) => {
   switch (level) {
     case SPACE_LEVEL_ENUM.COMMON:
@@ -116,6 +131,19 @@ const getSpaceLevelText = (level: number | undefined) => {
       return '旗舰版'
     default:
       return '普通版'
+  }
+}
+const onColorChange = async (color: string) => {
+  const res = await searchPictureByColor({
+    picColor: color,
+    spaceId: props.id,
+  })
+  if (res.data.code === 0 && res.data.data) {
+    const data = res.data.data ?? []
+    dataList.value = data
+    total.value = data.length
+  } else {
+    message.error('获取数据失败，' + res.data.message)
   }
 }
 </script>
@@ -160,6 +188,11 @@ const getSpaceLevelText = (level: number | undefined) => {
     </div>
 
     <PictureSearchForm :onSearch="onSearch" />
+
+    <!-- 按颜色搜索 -->
+    <a-form-item label="按颜色搜索" style="margin-top: 16px">
+      <color-picker format="hex" @pureColorChange="onColorChange" />
+    </a-form-item>
 
     <div class="content-list">
       <PictureList :dataList="dataList" :loading="loading" showOp :onReload="fetchData" />

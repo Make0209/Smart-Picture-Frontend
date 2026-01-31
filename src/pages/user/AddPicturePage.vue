@@ -109,7 +109,7 @@ const spaceId = computed(() => {
             <PictureUpload :picture="picture" :spaceId="spaceId" :onSuccess="onSuccess" />
 
             <div class="upload-tip" v-if="!picture?.url">
-              支持 JPG、PNG 格式，单张图片不超过 2MB
+              支持 JPG、PNG、Webp 格式，单张图片不超过 2MB
             </div>
 
             <!-- 上传成功提示 -->

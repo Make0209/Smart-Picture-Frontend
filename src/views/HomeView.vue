@@ -4,7 +4,7 @@ import { computed, onMounted, reactive, ref, nextTick } from 'vue'
 import { message } from 'ant-design-vue'
 import { listPictureTagCategory, listPictureVoByPageWithCache } from '@/api/PictureController.ts'
 import { useRouter } from 'vue-router'
-import { SearchOutlined, TagsOutlined } from '@ant-design/icons-vue'
+import { TagsOutlined } from '@ant-design/icons-vue'
 
 const dataList = ref<API.PictureVO[]>([])
 const total = ref(0)

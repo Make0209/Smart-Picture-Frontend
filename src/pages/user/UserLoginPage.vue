@@ -1,5 +1,75 @@
+<template>
+  <div id="userAuthPage" :class="[currentTheme === 'dark' ? 'dark-theme' : 'light-theme']">
+    <div class="theme-toggle">
+      <a-switch
+        checked-children="🌙"
+        un-checked-children="☀️"
+        v-model:checked="currentTheme"
+        checked-value="dark"
+        un-checked-value="light"
+      />
+    </div>
+
+    <div class="auth-side-brand">
+      <div class="brand-content">
+        <h1 class="brand-logo">Cloud Gallery</h1>
+        <p class="brand-slogan">捕捉光影，收藏美好</p>
+      </div>
+      <div class="brand-decoration"></div>
+    </div>
+
+    <div class="auth-side-form">
+      <div class="form-container">
+        <div class="auth-header">
+          <h2 class="auth-title">欢迎回来</h2>
+          <p class="auth-subtitle">请登录您的账号以继续</p>
+        </div>
+
+        <a-form :model="loginForm" layout="vertical" class="auth-form" @finish="handleLogin">
+          <a-form-item
+            name="userAccount"
+            label="账号"
+            :rules="[{ required: true, message: '请输入账号' }]"
+          >
+            <a-input v-model:value="loginForm.userAccount" placeholder="请输入账号" size="large">
+              <template #prefix><UserOutlined class="input-icon" /></template>
+            </a-input>
+          </a-form-item>
+
+          <a-form-item
+            name="userPassword"
+            label="密码"
+            :rules="[{ required: true, message: '请输入密码' }]"
+          >
+            <a-input-password
+              v-model:value="loginForm.userPassword"
+              placeholder="请输入密码"
+              size="large"
+            >
+              <template #prefix><LockOutlined class="input-icon" /></template>
+            </a-input-password>
+          </a-form-item>
+
+          <div class="form-options">
+            <a-checkbox v-model:checked="loginForm.remember">记住我</a-checkbox>
+            <a class="forgot-link">忘记密码？</a>
+          </div>
+
+          <a-button type="primary" html-type="submit" size="large" class="auth-button" block>
+            登录
+          </a-button>
+
+          <div class="switch-mode">
+            没有账号？<router-link to="/user/register" class="link-text">立即注册</router-link>
+          </div>
+        </a-form>
+      </div>
+    </div>
+  </div>
+</template>
+
 <script setup lang="ts">
-import { reactive, inject, computed } from 'vue'
+import { reactive, inject, ref } from 'vue'
 import { UserOutlined, LockOutlined } from '@ant-design/icons-vue'
 import { userLogin } from '@/api/UserController.ts'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
@@ -9,18 +79,15 @@ import { useRouter } from 'vue-router'
 const router = useRouter()
 const loginUserStore = useLoginUserStore()
 
-// 注入主题
-const currentTheme = inject<never>('currentTheme')
-const isDark = computed(() => currentTheme?.value === 'dark')
+// 核心：注入全局主题
+const currentTheme = inject<any>('currentTheme', ref('light'))
 
-// 登录表单
 const loginForm = reactive<API.UserLoginDTO>({
   userAccount: '',
   userPassword: '',
   remember: true,
 })
 
-// 登录处理
 const handleLogin = async () => {
   try {
     const res = await userLogin(loginForm)
@@ -28,308 +95,187 @@ const handleLogin = async () => {
       loginUserStore.setLoginUser(res.data.data)
       await loginUserStore.fetchLoginUser()
       message.success('登录成功！')
-      await router.push({ path: '/', replace: true })
+      router.push({ path: '/', replace: true })
     } else {
       message.error(res.data.message || '登录失败')
     }
   } catch (error) {
-    console.error('登录失败', error)
     message.error('登录失败，请稍后重试')
   }
 }
-
-const onLoginFailed = (errorInfo: never) => {
-  console.log('登录验证失败:', errorInfo)
-}
 </script>
 
-<template>
-  <div id="userAuthPage">
-    <!-- 背景装饰圆，营造氛围 -->
-    <div class="bg-shape shape-1"></div>
-    <div class="bg-shape shape-2"></div>
-
-    <div class="auth-container">
-      <div class="auth-card">
-        <div class="auth-header">
-          <!-- 这里可以放一个 Logo 图片，如果有的话 -->
-          <!-- <img src="/logo.png" class="auth-logo" /> -->
-          <h1 class="auth-title">Cloud Gallery</h1>
-          <p class="auth-subtitle">智能云图库 · 记录美好瞬间</p>
-        </div>
-
-        <!-- 登录表单 -->
-        <a-form
-          :model="loginForm"
-          name="login_form"
-          class="auth-form"
-          @finish="handleLogin"
-          @finishFailed="onLoginFailed"
-        >
-          <a-form-item
-            name="userAccount"
-            :rules="[
-              { required: true, message: '请输入账号' },
-              { min: 4, message: '账号长度不能小于 4 位' },
-              { pattern: /^[A-Za-z0-9_]+$/, message: '账号只能包含字母、数字和下划线' },
-            ]"
-          >
-            <a-input
-              v-model:value="loginForm.userAccount"
-              size="large"
-              placeholder="请输入账号"
-              allow-clear
-            >
-              <template #prefix>
-                <UserOutlined class="input-icon" />
-              </template>
-            </a-input>
-          </a-form-item>
-
-          <a-form-item
-            name="userPassword"
-            :rules="[
-              { required: true, message: '请输入密码' },
-              { min: 8, message: '密码长度不能小于 8 位' },
-              { pattern: /^\S+$/, message: '密码不能包含空格' },
-            ]"
-          >
-            <a-input-password
-              v-model:value="loginForm.userPassword"
-              size="large"
-              placeholder="请输入密码"
-              allow-clear
-            >
-              <template #prefix>
-                <LockOutlined class="input-icon" />
-              </template>
-            </a-input-password>
-          </a-form-item>
-
-          <a-form-item>
-            <div class="form-options">
-              <a-checkbox v-model:checked="loginForm.remember">记住我</a-checkbox>
-              <a class="forgot-link" href="#">忘记密码？</a>
-            </div>
-          </a-form-item>
-
-          <a-form-item>
-            <a-button type="primary" html-type="submit" size="large" class="auth-button" block>
-              立即登录
-            </a-button>
-          </a-form-item>
-
-          <div class="switch-mode">
-            还没有账号？
-            <router-link to="/user/register" class="link-text">立即注册</router-link>
-          </div>
-        </a-form>
-      </div>
-    </div>
-  </div>
-</template>
-
 <style scoped>
-/* 页面整体布局与背景 */
+/* 基础布局 */
 #userAuthPage {
-  position: relative;
+  display: flex;
   min-height: 100vh;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+/* 右上角开关 */
+.theme-toggle {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 10;
+}
+
+/* 左侧品牌区 */
+.auth-side-brand {
+  flex: 1.2;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* 深色科技感背景，适合图片库 */
-  background-color: #f0f2f5;
-  background-image:
-    radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%),
-    radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 1) 0, transparent 50%),
-    radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 1) 0, transparent 50%);
-  background-size: cover;
-  padding: 20px;
   overflow: hidden;
+  transition: all 0.5s ease;
 }
 
-/* 动态背景装饰球 */
-.bg-shape {
+/* 浅色左侧：清新薄荷 */
+.light-theme .auth-side-brand {
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+}
+/* 深色左侧：深邃青 */
+.dark-theme .auth-side-brand {
+  background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+}
+
+.brand-logo {
+  font-size: 42px;
+  font-weight: 700;
+  transition: color 0.3s;
+}
+.light-theme .brand-logo {
+  color: #2d3436;
+}
+.dark-theme .brand-logo {
+  color: #f0f2f5;
+}
+
+.brand-slogan {
+  font-size: 18px;
+  font-weight: 300;
+}
+.light-theme .brand-slogan {
+  color: #636e72;
+}
+.dark-theme .brand-slogan {
+  color: #94a3b8;
+}
+
+.brand-decoration {
   position: absolute;
+  width: 500px;
+  height: 500px;
+  border: 40px solid rgba(255, 255, 255, 0.1);
   border-radius: 50%;
-  filter: blur(80px);
-  z-index: 0;
-  animation: float 10s infinite ease-in-out alternate;
-}
-.shape-1 {
-  width: 300px;
-  height: 300px;
-  background: #764ba2;
-  top: -50px;
-  left: -50px;
-}
-.shape-2 {
-  width: 400px;
-  height: 400px;
-  background: #667eea;
-  bottom: -100px;
   right: -100px;
-  animation-delay: -5s;
+  bottom: -100px;
 }
 
-@keyframes float {
-  0% {
-    transform: translate(0, 0);
-  }
-  100% {
-    transform: translate(30px, 50px);
-  }
+/* 右侧表单区 */
+.auth-side-form {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.3s;
+}
+.light-theme .auth-side-form {
+  background: #fff;
+}
+.dark-theme .auth-side-form {
+  background: #141414;
 }
 
-/* 容器与卡片 */
-.auth-container {
+.form-container {
   width: 100%;
-  max-width: 420px;
-  z-index: 1; /* 确保在背景之上 */
-}
-
-.auth-card {
-  /* 毛玻璃效果 */
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 24px;
-  padding: 48px 40px;
-  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
-  animation: slideUp 0.6s ease-out;
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* 标题区域 */
-.auth-header {
-  text-align: center;
-  margin-bottom: 40px;
+  max-width: 400px;
+  padding: 0 40px;
 }
 
 .auth-title {
   font-size: 28px;
-  font-weight: 800;
-  /* 渐变文字 */
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  margin: 0 0 8px 0;
-  letter-spacing: 1px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.light-theme .auth-title {
+  color: #1a1a1a;
+}
+.dark-theme .auth-title {
+  color: #e5e7eb;
 }
 
-.auth-subtitle {
-  font-size: 15px;
-  color: #8c8c8c;
-  margin: 0;
-}
-
-/* 表单样式 */
-.auth-form {
-  margin-top: 24px;
-}
-
-.input-icon {
-  color: #bfbfbf;
-  transition: color 0.3s;
-}
-
-/* 按钮样式 */
+/* 按钮：始终保持清新绿 */
 .auth-button {
-  height: 44px;
+  height: 48px;
+  background-color: #00b894;
+  border-color: #00b894;
+  border-radius: 10px;
   font-size: 16px;
   font-weight: 600;
-  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-  border: none;
-  border-radius: 22px; /* 圆角按钮更现代 */
-  box-shadow: 0 4px 15px rgba(118, 75, 162, 0.3);
-  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 184, 148, 0.2);
 }
-
 .auth-button:hover {
-  background: linear-gradient(90deg, #764ba2 0%, #667eea 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(118, 75, 162, 0.4);
+  background-color: #00d1a7;
+  transform: translateY(-1px);
 }
 
-/* 底部链接 */
 .form-options {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 5px;
+  margin-bottom: 24px;
 }
-
-.forgot-link {
-  color: #8c8c8c;
-  font-size: 14px;
-  transition: color 0.3s;
-}
-.forgot-link:hover {
-  color: #667eea;
-}
-
 .switch-mode {
   text-align: center;
-  margin-top: 24px;
-  font-size: 14px;
-  color: #8c8c8c;
+  margin-top: 32px;
+  color: #999;
 }
-
 .link-text {
-  color: #667eea;
+  color: #00b894;
   font-weight: 600;
-  margin-left: 5px;
-  position: relative;
+  margin-left: 8px;
 }
 
-.link-text::after {
-  content: '';
-  position: absolute;
-  width: 0;
-  height: 2px;
-  bottom: -2px;
-  left: 0;
-  background-color: #667eea;
-  transition: width 0.3s;
+@media (max-width: 992px) {
+  .auth-side-brand {
+    display: none;
+  }
 }
 
-.link-text:hover::after {
-  width: 100%;
+/* ====================== 彻底解决深色模式输入框白底 ====================== */
+
+/* 1. 针对深色模式下的所有输入框外壳 */
+.dark-theme :deep(.ant-input-affix-wrapper) {
+  background-color: #2a2a2a !important;
+  border-color: #444 !important;
 }
 
-/* Ant Design 覆盖样式 */
-:deep(.ant-input-affix-wrapper) {
-  border-radius: 12px;
-  padding: 10px 16px;
-  border-color: #eaeaea;
-  background: rgba(255, 255, 255, 0.6); /* 输入框也稍微透明 */
+/* 2. 针对你提到的那个具体 input 标签 */
+.dark-theme :deep(input.ant-input) {
+  background-color: #2a2a2a !important; /* 强制背景为深色 */
+  color: #fff !important; /* 强制文字为白色 */
 }
 
-:deep(.ant-input-affix-wrapper:hover),
-:deep(.ant-input-affix-wrapper:focus),
-:deep(.ant-input-affix-wrapper-focused) {
-  border-color: #667eea;
-  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
-  background: white;
+/* 3. 极其重要：解决浏览器自动填充导致的变白（很多时候是这个原因） */
+.dark-theme :deep(input:-webkit-autofill),
+.dark-theme :deep(input:-webkit-autofill:hover),
+.dark-theme :deep(input:-webkit-autofill:focus) {
+  -webkit-text-fill-color: #fff !important;
+  -webkit-box-shadow: 0 0 0px 1000px #2a2a2a inset !important; /* 用内阴影盖住白色背景 */
+  transition: background-color 5000s ease-in-out 0s;
 }
 
-:deep(.ant-input-affix-wrapper:focus) .input-icon,
-:deep(.ant-input-affix-wrapper-focused) .input-icon {
-  color: #667eea;
+/* 4. 适配占位符颜色 */
+.dark-theme :deep(input::placeholder) {
+  color: rgba(255, 255, 255, 0.3) !important;
 }
 
-:deep(.ant-input) {
-  background: transparent;
+/* 5. 聚焦时的边框色（清新绿） */
+.dark-theme :deep(.ant-input-affix-wrapper-focused) {
+  border-color: #00b894 !important;
+  box-shadow: 0 0 0 2px rgba(0, 184, 148, 0.2) !important;
 }
 </style>

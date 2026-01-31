@@ -9,7 +9,7 @@
       </a-space>
     </a-flex>
 
-    <a-form layout="inline" :model="searchParams" @finish="doSearch" style="margin-bottom: 20px">
+    <a-form layout="inline" :model="searchParams" @finish="doSearch" style="margin-bottom: 20px;margin-top: 10px">
       <a-form-item label="空间名称" name="spaceName">
         <a-input v-model:value="searchParams.spaceName" placeholder="请输入空间名称" allow-clear />
       </a-form-item>

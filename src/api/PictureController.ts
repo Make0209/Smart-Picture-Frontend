@@ -221,3 +221,33 @@ export async function listPictureVoByPageWithCache(
   })
 }
 
+/** 以图搜图接口 POST /picture/search/picture */
+export async function searchPictureByPicture(
+  body: API.SearchPictureByPictureDTO,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseListImageSearchResult>('/picture/search/picture', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
+/** 颜色搜图接口 POST /picture/search/color */
+export async function searchPictureByColor(
+  body: { picColor: string; spaceId: string | number },
+  options?: { [p: string]: any },
+) {
+  return request<API.BaseResponseListPictureVO>('/picture/search/color', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+

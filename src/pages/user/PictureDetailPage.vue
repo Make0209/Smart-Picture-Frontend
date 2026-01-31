@@ -2,10 +2,16 @@
 import { computed, onMounted, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { deletePicture, getPictureVoById } from '@/api/PictureController.ts'
-import { downloadImage, formatSize } from '@/utils'
+import { downloadImage } from '@/utils'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
 import { useRouter } from 'vue-router' // 引入 useRouter
-import { DeleteOutlined, DownloadOutlined, EditOutlined } from '@ant-design/icons-vue'
+import {
+  DeleteOutlined,
+  DownloadOutlined,
+  EditOutlined,
+  ShareAltOutlined,
+} from '@ant-design/icons-vue'
+import ShareModal from '@/components/ShareModal.vue' // 确保路径正确
 
 const props = defineProps<{
   id: string | number
@@ -84,171 +90,274 @@ const doDelete = async () => {
 const doDownload = () => {
   downloadImage(picture.value.url)
 }
+
+function toHexColor(input: string): string {
+  const colorValue = input.startsWith('0x') ? input.slice(2) : input
+  const hexColor = parseInt(colorValue, 16).toString(16).padStart(6, '0')
+  return `#${hexColor}`
+}
+// 分享弹窗引用
+const shareModalRef = ref()
+// 分享链接
+const shareLink = ref<string>()
+
+// 分享
+// 修改后的 doShare，不再接收参数，直接使用外部定义的 picture 变量
+const doShare = () => {
+  if (!picture.value.id) {
+    message.error('图片信息加载中，请稍后')
+    return
+  }
+  // 设置分享链接
+  shareLink.value = `${window.location.protocol}//${window.location.host}/picture/${picture.value.id}`
+
+  // 检查 ref 是否绑定成功并打开
+  if (shareModalRef.value) {
+    shareModalRef.value.openModal()
+  } else {
+    console.error('分享弹窗实例未加载')
+  }
+}
 </script>
 
 <template>
   <div id="pictureManagePage">
-    <a-row :gutter="[24, 24]" type="flex">
-      <a-col :sm="24" :md="16" :xl="18" class="col-image">
-        <a-card class="image-card" :bordered="false" title="图片预览">
-          <div class="image-wrapper">
-            <a-image :src="picture.url" class="main-image" style="height: 420px" />
-          </div>
-        </a-card>
+    <a-row :gutter="[24, 24]" type="flex" align="stretch">
+      <a-col :xs="24" :md="16" :xl="18" class="col-left">
+        <div class="image-display-container">
+          <a-image :src="picture.url" class="main-image-component" :preview="true" />
+        </div>
       </a-col>
 
-      <a-col :sm="24" :md="8" :xl="6" class="col-info">
-        <a-card title="图片信息" class="info-card" :bordered="false">
-          <div class="user-info">
-            <a-avatar :size="46" :src="picture.user?.userAvatar" />
+      <a-col :xs="24" :md="8" :xl="6" class="col-right">
+        <a-card class="info-card" :bordered="false">
+          <div class="user-section">
+            <a-avatar :size="44" :src="picture.user?.userAvatar" />
             <div class="user-meta">
-              <div class="user-name">{{ picture.user?.userName }}</div>
+              <div class="user-name">{{ picture.user?.userName || '未知用户' }}</div>
               <div class="publish-time">发布于近期</div>
             </div>
           </div>
 
-          <a-divider style="margin: 16px 0" />
+          <a-divider />
 
-          <a-descriptions :column="1" size="small" class="custom-descriptions">
+          <a-descriptions :column="1" size="small">
             <a-descriptions-item label="名称">
               {{ picture.name ?? '未命名' }}
             </a-descriptions-item>
+
             <a-descriptions-item label="简介">
-              {{ picture.introduction ?? '-' }}
+              <div class="intro-content">{{ picture.introduction ?? '暂无图片描述' }}</div>
             </a-descriptions-item>
+
             <a-descriptions-item label="分类">
-              {{ picture.category ?? '默认' }}
+              <a-tag color="green">{{ picture.category ?? '默认' }}</a-tag>
             </a-descriptions-item>
+
             <a-descriptions-item label="标签">
-              <a-tag v-for="tag in picture.tags" :key="tag" color="blue">
-                {{ tag }}
-              </a-tag>
+              <a-space wrap :size="4">
+                <a-tag v-for="tag in picture.tags" :key="tag">{{ tag }}</a-tag>
+              </a-space>
             </a-descriptions-item>
-            <a-descriptions-item label="格式">
-              {{ picture.picFormat ?? '-' }}
+
+            <a-descriptions-item label="规格">
+              {{ picture.picFormat }} · {{ picture.picWidth }}x{{ picture.picHeight }}
             </a-descriptions-item>
-            <a-descriptions-item label="尺寸">
-              {{ picture.picWidth ?? '-' }} x {{ picture.picHeight ?? '-' }}
-            </a-descriptions-item>
-            <a-descriptions-item label="大小">
-              {{ formatSize(picture.picSize) }}
+
+            <a-descriptions-item label="主色">
+              <div class="color-row">
+                {{ picture.picColor }}
+                <div
+                  v-if="picture.picColor"
+                  class="color-dot"
+                  :style="{ backgroundColor: toHexColor(picture.picColor) }"
+                />
+              </div>
             </a-descriptions-item>
           </a-descriptions>
 
-          <a-divider style="margin: 16px 0" />
+          <a-divider />
 
-          <div class="action-buttons">
-            <a-button type="primary" size="large" block @click="doDownload">
+          <div class="action-group">
+            <a-button type="primary" size="large" block class="major-btn" @click="doDownload">
+              <template #icon><DownloadOutlined /></template>
               免费下载
-              <template #icon>
-                <DownloadOutlined />
-              </template>
             </a-button>
 
-            <div v-if="canEdit" class="edit-buttons">
-              <a-button type="default" size="large" block @click="doEdit">
-                编辑
-                <template #icon>
-                  <EditOutlined />
-                </template>
+            <div class="minor-ops">
+              <a-button class="op-btn" @click="doShare">
+                <template #icon><ShareAltOutlined /></template>
+                分享
               </a-button>
-              <a-button danger size="large" block @click="doDelete">
-                删除
-                <template #icon>
-                  <DeleteOutlined />
-                </template>
-              </a-button>
+
+              <template v-if="canEdit">
+                <a-button class="op-btn" @click="doEdit">
+                  <template #icon><EditOutlined /></template>
+                  编辑
+                </a-button>
+                <a-popconfirm title="确定删除？" @confirm="doDelete">
+                  <a-button class="op-btn" danger ghost>
+                    <template #icon><DeleteOutlined /></template>
+                    删除
+                  </a-button>
+                </a-popconfirm>
+              </template>
             </div>
           </div>
         </a-card>
       </a-col>
     </a-row>
+
+    <ShareModal ref="shareModalRef" :link="shareLink" />
   </div>
 </template>
 
 <style scoped>
 #pictureManagePage {
-  max-width: 1280px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 24px;
 }
 
-.custom-descriptions :deep(.ant-descriptions-item-content) {
-  /* 强制内容为单行，并隐藏溢出部分 */
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-/* --- 布局核心 --- */
-
-/* 1. 设置 Col 为 flex 容器，使得内部的 Card 能占满高度 */
-.col-image,
-.col-info {
+/* --- 左侧展示区样式 (增强边框与阴影) --- */
+.col-left {
   display: flex;
   flex-direction: column;
 }
 
-/* 2. 右侧信息卡片：自然高度，它决定了左侧的高度 */
-.info-card {
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  min-width: 320px;
-}
-
-/* 3. 左侧图片卡片：跟随右侧高度 */
-.image-card {
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  flex: 1; /* 撑满 Col，高度会自动匹配右侧最该的兄弟元素 */
-  display: flex;
-  flex-direction: column;
-  overflow: hidden; /* 防止图片溢出圆角 */
-}
-
-/* 重写 Ant Design Card Body 样式，使其填满卡片 */
-.image-card :deep(.ant-card-body) {
+.image-display-container {
   flex: 1;
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
+  /* 调整为更明显的兼容性边框色 */
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 12px;
+  background: transparent;
+  padding: 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+  /* 添加柔和的阴影，增强立体感 */
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
 }
 
-/* 强制图片自适应容器，但不超出容器 */
-.image-wrapper :deep(.ant-image) {
+/* 悬停时边框稍微变深，增加交互感 */
+.image-display-container:hover {
+  border-color: rgba(128, 128, 128, 0.4);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+.image-display-container :deep(.ant-image) {
+  width: 100%;
+  height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-/* --- 细节样式 --- */
+.image-display-container :deep(.ant-image-img) {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  display: block;
+}
 
-.user-info {
+/* --- 右侧用户信息排列 --- */
+.user-section {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.user-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
 }
 
 .user-name {
   font-weight: 600;
-  font-size: 16px;
-  color: #333;
+  font-size: 15px;
 }
 
 .publish-time {
   font-size: 12px;
-  color: #888;
+  color: #999;
 }
 
-.action-buttons {
-  margin-top: auto; /* 如果右侧内容很少，按钮也会贴在最下方 */
+/* --- 简介与属性 --- */
+.intro-content {
+  color: #666;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+.info-card {
+  height: 100%;
+  border-radius: 12px;
+}
+
+/* --- 按钮对齐与布局 (保持不动) --- */
+.action-group {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.edit-buttons {
+.major-btn {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.minor-ops {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: 10px;
+}
+
+.op-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-radius: 8px;
+  gap: 6px;
+}
+
+.op-btn :deep(span) {
+  display: inline-flex;
+  align-items: center;
+}
+
+.op-btn :deep(.anticon) {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.color-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* 深色模式特定微调 */
+:where(.dark) .image-display-container {
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 </style>
