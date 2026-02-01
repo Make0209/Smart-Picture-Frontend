@@ -346,6 +346,19 @@ declare namespace API {
     picColor?: string
   }
 
+  type PictureEditByBatchDTO = {
+    /** 图片 id 列表 */
+    pictureIdList?: number[]
+    /** 空间 id */
+    spaceId?: number
+    /** 分类 */
+    category?: string
+    /** 标签 */
+    tags?: string[]
+    /** 命名规则 */
+    nameRule?: string
+  }
+
   type PictureEditDTO = {
     /** id */
     id?: number

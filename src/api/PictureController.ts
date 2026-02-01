@@ -251,3 +251,18 @@ export async function searchPictureByColor(
   })
 }
 
+/** 批量编辑图片  POST /picture/edit/batch */
+export async function editPictureByBatch(
+  body: API.PictureEditByBatchDTO,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseBoolean>('/picture/edit/batch', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
