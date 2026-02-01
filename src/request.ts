@@ -1,8 +1,12 @@
 import axios from 'axios'
 import { message } from 'ant-design-vue'
 
+// 区分开发和生产环境
+const DEV_BASE_URL = "http://localhost:5173";
+const PROD_BASE_URL = 'https://39.104.71.62/api';
+
 const myAxios = axios.create({
-  baseURL: 'http://localhost:8080/api',
+  baseURL: PROD_BASE_URL,
   timeout: 60000,
 })
 
