@@ -8,6 +8,24 @@ declare namespace API {
     data?: boolean
   }
 
+  type BaseResponseCreateOutPaintingTaskResponse = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: CreateOutPaintingTaskResponse
+  }
+
+  type BaseResponseGetOutPaintingTaskResponse = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: GetOutPaintingTaskResponse
+  }
+
   type BaseResponseInteger = {
     /** 状态码 */
     code?: number
@@ -179,6 +197,22 @@ declare namespace API {
     data?: UserVO
   }
 
+  type CreateOutPaintingTaskResponse = {
+    /** 接口错误码。 <p>接口成功请求不会返回该参数。</p> */
+    code?: string
+    /** 接口错误信息。 <p>接口成功请求不会返回该参数。</p> */
+    message?: string
+    /** 请求唯一标识。 <p>可用于请求明细溯源和问题排查。</p> */
+    requestId?: string
+  }
+
+  type CreatePictureOutPaintingTaskDTO = {
+    /** 图片 id */
+    pictureId?: number
+    /** 扩图参数 */
+    parameters?: Parameters
+  }
+
   type DeleteRequest = {
     /** id */
     id?: number
@@ -187,6 +221,17 @@ declare namespace API {
   type getFileParams = {
     /** 目标文件名称 */
     objectKey: string
+  }
+
+  type GetOutPaintingTaskResponse = {
+    /** 请求唯一标识 */
+    requestId?: string
+    /** 输出信息 */
+    output?: Output
+  }
+
+  type getOutPaintingTaskResultParams = {
+    taskId: string
   }
 
   type getPictureByIdParams = {
@@ -225,6 +270,27 @@ declare namespace API {
   type OrderItem = {
     column?: string
     asc?: boolean
+  }
+
+  type Output = {
+    /** 任务 ID */
+    taskId?: string
+    /** 任务状态 <ul>     <li>PENDING：排队中</li>     <li>RUNNING：处理中</li>     <li>SUSPENDED：挂起</li>     <li>SUCCEEDED：执行成功</li>     <li>FAILED：执行失败</li>     <li>UNKNOWN：任务不存在或状态未知</li> </ul> */
+    taskStatus?: string
+    /** 提交时间 格式：YYYY-MM-DD HH:mm:ss.SSS */
+    submitTime?: string
+    /** 调度时间 格式：YYYY-MM-DD HH:mm:ss.SSS */
+    scheduledTime?: string
+    /** 结束时间 格式：YYYY-MM-DD HH:mm:ss.SSS */
+    endTime?: string
+    /** 输出图像的 URL */
+    outputImageUrl?: string
+    /** 接口错误码 <p>接口成功请求不会返回该参数</p> */
+    code?: string
+    /** 接口错误信息 <p>接口成功请求不会返回该参数</p> */
+    message?: string
+    /** 任务指标信息 */
+    taskMetrics?: TaskMetrics
   }
 
   type PagePicture = {
@@ -295,6 +361,23 @@ declare namespace API {
     maxLimit?: number
     countId?: string
     pages?: number
+  }
+
+  type Parameters = {
+    /** 可选，逆时针旋转角度，默认值 0，取值范围 [0, 359] */
+    angle?: number
+    outputRatio?: string
+    topOffset?: number
+    bottomOffset?: number
+    leftOffset?: number
+    rightOffset?: number
+    bestQuality?: boolean
+    limitImageSize?: boolean
+    addWatermark?: boolean
+    xscale?: number
+    yscale?: number
+    xScale?: number
+    yScale?: number
   }
 
   type Picture = {
@@ -632,6 +715,15 @@ declare namespace API {
     updateTime?: string
     /** 创建用户信息 */
     user?: UserVO
+  }
+
+  type TaskMetrics = {
+    /** 总任务数 */
+    total?: number
+    /** 成功任务数 */
+    succeeded?: number
+    /** 失败任务数 */
+    failed?: number
   }
 
   type uploadPictureParams = {

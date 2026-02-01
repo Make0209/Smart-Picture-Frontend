@@ -266,3 +266,36 @@ export async function editPictureByBatch(
   })
 }
 
+/** 创建扩图任务 POST /picture/task/out_painting/create */
+export async function createPictureOutPaintingTask(
+  body: API.CreatePictureOutPaintingTaskDTO,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseCreateOutPaintingTaskResponse>(
+    '/picture/task/out_painting/create',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      data: body,
+      ...(options || {}),
+    }
+  )
+}
+
+/** 获取扩图任务结果 POST /picture/task/out_painting/result */
+export async function getOutPaintingTaskResult(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.getOutPaintingTaskResultParams,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseGetOutPaintingTaskResponse>('/picture/task/out_painting/result', {
+    method: 'POST',
+    params: {
+      ...params,
+    },
+    ...(options || {}),
+  })
+}
+

@@ -4,20 +4,24 @@ import { message } from 'ant-design-vue'
 import { deletePicture, getPictureVoById } from '@/api/PictureController.ts'
 import { downloadImage } from '@/utils'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
-import { useRouter } from 'vue-router' // 引入 useRouter
+import { useRouter } from 'vue-router'
 import {
   DeleteOutlined,
   DownloadOutlined,
   EditOutlined,
   ShareAltOutlined,
+  ScissorOutlined, // ⭐ 新增：编辑图片图标
+  ExpandOutlined,
 } from '@ant-design/icons-vue'
-import ShareModal from '@/components/ShareModal.vue' // 确保路径正确
+import ShareModal from '@/components/ShareModal.vue'
+import ImageCropper from '@/components/ImageCropper.vue'
+import ImageOutPainting from '@/components/ImageOutPainting.vue' // ⭐ 新增：引入图片编辑组件
 
 const props = defineProps<{
   id: string | number
 }>()
 
-const router = useRouter() // 获取路由实例
+const router = useRouter()
 const picture = ref<API.PictureVO>({})
 const loginUserStore = useLoginUserStore()
 
@@ -43,7 +47,6 @@ onMounted(() => {
   // 校验登录状态
   if (!loginUser.id) {
     message.error('请先登录')
-    // 跳转到登录页 (假设登录页路径为 /user/login，根据实际情况调整)
     router.push('/user/login')
     return
   }
@@ -75,11 +78,9 @@ const doDelete = async () => {
     const res = await deletePicture({ id })
     if (res.data.code === 0) {
       message.success('删除成功')
-      // 删除成功后跳转到主页 (使用 replace 防止用户点回退键又回到该页)
       router.back()
     } else {
       message.error('删除失败')
-      // 失败时不跳转，保留在当前页
     }
   } catch (e: any) {
     message.error('删除失败：' + e.message)
@@ -96,27 +97,67 @@ function toHexColor(input: string): string {
   const hexColor = parseInt(colorValue, 16).toString(16).padStart(6, '0')
   return `#${hexColor}`
 }
+
 // 分享弹窗引用
 const shareModalRef = ref()
 // 分享链接
 const shareLink = ref<string>()
 
 // 分享
-// 修改后的 doShare，不再接收参数，直接使用外部定义的 picture 变量
 const doShare = () => {
   if (!picture.value.id) {
     message.error('图片信息加载中，请稍后')
     return
   }
-  // 设置分享链接
   shareLink.value = `${window.location.protocol}//${window.location.host}/picture/${picture.value.id}`
 
-  // 检查 ref 是否绑定成功并打开
   if (shareModalRef.value) {
     shareModalRef.value.openModal()
   } else {
     console.error('分享弹窗实例未加载')
   }
+}
+
+// ⭐ 新增：图片编辑功能
+const imageCropperRef = ref()
+
+// 打开图片编辑弹窗
+const doEditPicture = () => {
+  if (!picture.value.url) {
+    message.error('图片信息加载中，请稍后')
+    return
+  }
+  if (imageCropperRef.value) {
+    imageCropperRef.value.openModal()
+  } else {
+    console.error('图片编辑弹窗实例未加载')
+  }
+}
+
+// 图片编辑成功回调
+const onEditSuccess = (newPicture: API.PictureVO) => {
+  // 更新当前页面的图片数据
+  picture.value = { ...picture.value, ...newPicture }
+}
+
+// ✨ 新增：AI 扩图功能逻辑
+const imageOutPaintingRef = ref()
+
+// 打开扩图弹窗
+const doOutPainting = () => {
+  if (!picture.value.url) {
+    message.error('图片信息加载中，请稍后')
+    return
+  }
+  if (imageOutPaintingRef.value) {
+    imageOutPaintingRef.value.openModal()
+  }
+}
+
+// 扩图成功回调
+const onOutPaintingSuccess = (newPicture: API.PictureVO) => {
+  // 扩图后，通常会更新原图或返回新图，这里我们刷新当前页面数据
+  picture.value = { ...picture.value, ...newPicture }
 }
 </script>
 
@@ -191,10 +232,22 @@ const doShare = () => {
               </a-button>
 
               <template v-if="canEdit">
+                <!-- ⭐ 新增：编辑图片按钮 -->
+                <a-button class="op-btn" @click="doEditPicture">
+                  <template #icon><ScissorOutlined /></template>
+                  编辑图片
+                </a-button>
+
                 <a-button class="op-btn" @click="doEdit">
                   <template #icon><EditOutlined /></template>
-                  编辑
+                  编辑信息
                 </a-button>
+
+                <a-button class="op-btn" @click="doOutPainting">
+                  <template #icon><ExpandOutlined /></template>
+                  AI 扩图
+                </a-button>
+
                 <a-popconfirm title="确定删除？" @confirm="doDelete">
                   <a-button class="op-btn" danger ghost>
                     <template #icon><DeleteOutlined /></template>
@@ -209,6 +262,21 @@ const doShare = () => {
     </a-row>
 
     <ShareModal ref="shareModalRef" :link="shareLink" />
+
+    <!-- ⭐ 新增：图片编辑组件 -->
+    <ImageCropper
+      ref="imageCropperRef"
+      :imageUrl="picture.url"
+      :picture="picture"
+      :spaceId="picture.spaceId"
+      :onSuccess="onEditSuccess"
+    />
+    <ImageOutPainting
+      ref="imageOutPaintingRef"
+      :picture="picture"
+      :spaceId="picture.spaceId"
+      :onSuccess="onOutPaintingSuccess"
+    />
   </div>
 </template>
 
@@ -230,19 +298,16 @@ const doShare = () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  /* 调整为更明显的兼容性边框色 */
   border: 1px solid rgba(128, 128, 128, 0.25);
   border-radius: 12px;
   background: transparent;
   padding: 24px;
   box-sizing: border-box;
   overflow: hidden;
-  /* 添加柔和的阴影，增强立体感 */
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
   transition: all 0.3s ease;
 }
 
-/* 悬停时边框稍微变深，增加交互感 */
 .image-display-container:hover {
   border-color: rgba(128, 128, 128, 0.4);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
@@ -302,7 +367,7 @@ const doShare = () => {
   border-radius: 12px;
 }
 
-/* --- 按钮对齐与布局 (保持不动) --- */
+/* --- 按钮对齐与布局 --- */
 .action-group {
   display: flex;
   flex-direction: column;

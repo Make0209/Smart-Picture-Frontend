@@ -18,25 +18,80 @@
       </a-upload>
     </div>
 
-    <!-- 按钮区域：固定占位，内部按钮显隐带过渡 -->
-    <!-- 悬浮按钮层 -->
+    <!-- 上传前的按钮：清除、确认上传、编辑图片 -->
     <transition name="slide-down">
-      <div v-if="selectedFile" class="floating-button-group">
-        <a-button @click="handleClear" :disabled="loading" style="flex: 1"> 清除 </a-button>
-        <a-button type="primary" @click="handleConfirmUpload" :loading="loading" style="flex: 1">
+      <div v-if="selectedFile && !picture?.url" class="floating-button-group">
+        <a-button
+          class="action-button"
+          :icon="h(DeleteOutlined)"
+          @click="handleClear"
+          :disabled="loading"
+        >
+          清除
+        </a-button>
+        <a-button
+          class="action-button"
+          type="primary"
+          :icon="h(CloudUploadOutlined)"
+          @click="handleConfirmUpload"
+          :loading="loading"
+        >
           确认上传
+        </a-button>
+        <a-button class="action-button" :icon="h(EditOutlined)" @click="doEditPicture">
+          编辑图片
         </a-button>
       </div>
     </transition>
+
+    <!-- 上传后的按钮：AI扩图 -->
+    <transition name="slide-down">
+      <div v-if="picture?.url && !selectedFile" class="floating-button-group">
+        <a-button
+          class="action-button"
+          type="primary"
+          :icon="h(FullscreenOutlined)"
+          @click="doImagePainting"
+        >
+          AI 扩图
+        </a-button>
+      </div>
+    </transition>
+
+    <!-- 图片编辑组件 -->
+    <ImageCropper
+      ref="imageCropperRef"
+      :imageUrl="previewUrl"
+      :picture="picture"
+      :spaceId="spaceId"
+      :onSuccess="onEditSuccess"
+    />
+
+    <!-- AI扩图组件 -->
+    <ImageOutPainting
+      ref="imageOutPaintingRef"
+      :picture="picture"
+      :spaceId="spaceId"
+      :onSuccess="onEditSuccess"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
-import { PlusOutlined, LoadingOutlined } from '@ant-design/icons-vue'
+import { h, ref, watch } from 'vue'
+import {
+  PlusOutlined,
+  LoadingOutlined,
+  EditOutlined,
+  FullscreenOutlined,
+  DeleteOutlined,
+  CloudUploadOutlined,
+} from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
 import type { UploadProps } from 'ant-design-vue'
 import { uploadPicture } from '@/api/PictureController.ts'
+import ImageCropper from '@/components/ImageCropper.vue'
+import ImageOutPainting from '@/components/ImageOutPainting.vue'
 
 const loading = ref<boolean>(false)
 const selectedFile = ref<File | null>(null)
@@ -48,6 +103,18 @@ interface Props {
   onSuccess?: (newPicture: API.PictureVO) => void
 }
 const props = defineProps<Props>()
+
+// 监听 picture 的变化，清空本地预览状态
+watch(
+  () => props.picture,
+  (newPicture) => {
+    if (newPicture?.url) {
+      selectedFile.value = null
+      previewUrl.value = ''
+    }
+  },
+  { immediate: true },
+)
 
 const beforeUpload = (file: UploadProps['fileList'][number]) => {
   const isJpgOrPng =
@@ -66,14 +133,12 @@ const handleChange = (info: any) => {
   const file = info.file.originFileObj || info.file
   if (!file) return
 
-  // 先进行验证
   const isJpgOrPng =
     file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp'
   const isLt2M = file.size / 1024 / 1024 < 2
 
   if (isJpgOrPng && isLt2M) {
     selectedFile.value = file
-    // 创建预览 URL
     const reader = new FileReader()
     reader.onload = (e) => {
       previewUrl.value = e.target?.result as string
@@ -96,21 +161,18 @@ const handleConfirmUpload = async () => {
 
   loading.value = true
   try {
-    // 构造后端需要的 params（根据你的后端定义，可能 id/spaceId 是通过 query 传，也可能是 DTO 传）
-    // 如果后端 @RequestPart("data") 已经包含了这些，这里传空对象即可
     const params: API.uploadPictureParams = {
       id: props.picture?.id,
       spaceId: props.spaceId,
     }
 
-    // 传入文件对象
     const res = await uploadPicture(params, selectedFile.value)
 
     if (res.data.code === 0 && res.data.data) {
       message.success('图片上传成功')
-      props.onSuccess?.(res.data.data)
       selectedFile.value = null
       previewUrl.value = ''
+      props.onSuccess?.(res.data.data)
     } else {
       message.error('图片上传失败，' + res.data.message)
     }
@@ -121,6 +183,35 @@ const handleConfirmUpload = async () => {
     loading.value = false
   }
 }
+
+// 图片编辑
+const imageCropperRef = ref()
+const doEditPicture = () => {
+  if (!previewUrl.value) {
+    message.warning('请先选择图片')
+    return
+  }
+  if (imageCropperRef.value) {
+    imageCropperRef.value.openModal()
+  }
+}
+
+// AI 扩图
+const imageOutPaintingRef = ref()
+const doImagePainting = () => {
+  if (!props.picture?.id) {
+    message.warning('图片信息不存在')
+    return
+  }
+  if (imageOutPaintingRef.value) {
+    imageOutPaintingRef.value.openModal()
+  }
+}
+
+// 编辑/扩图成功回调
+const onEditSuccess = (newPicture: API.PictureVO) => {
+  props.onSuccess?.(newPicture)
+}
 </script>
 
 <style scoped>
@@ -129,7 +220,7 @@ const handleConfirmUpload = async () => {
   height: 100%;
   display: flex;
   flex-direction: column;
-  position: relative; /* ⭐ 关键 */
+  position: relative;
 }
 
 .picture-upload {
@@ -191,51 +282,55 @@ const handleConfirmUpload = async () => {
   font-size: 14px;
 }
 
-/* 悬浮按钮组（不占文档流） */
+/* 悬浮按钮组 */
 .floating-button-group {
   position: absolute;
   left: 50%;
-  bottom: 12px; /* 距离容器底部 */
+  bottom: 12px;
   transform: translateX(-50%);
   display: flex;
-  gap: 12px;
-  width: 360px;
+  gap: 10px;
+  justify-content: center;
+  width: auto;
   max-width: calc(100% - 24px);
   z-index: 10;
 }
 
-/* ---------------- 新增：按钮占位容器 ---------------- */
-.button-box {
-  /* 固定高度用于占位，避免按钮显隐导致整体高度变化 */
-  height: 56px; /* 可根据按钮高度微调 */
-  margin-top: 12px;
-  display: flex;
+/* 统一按钮样式 */
+.action-button {
+  min-width: 110px;
+  height: 36px;
+  display: inline-flex;
   align-items: center;
-  justify-content: center; /* 居中按钮组 */
-  overflow: hidden; /* 隐藏过渡动画期间的溢出 */
-  width: 100%;
+  justify-content: center;
+  font-size: 14px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
 }
 
-/* 按钮组样式 - 居中并限制最大宽度 */
-.button-group {
-  display: flex;
-  gap: 12px;
-  width: 360px; /* 按钮组固定宽度，内部按钮 flex:1 平分 */
-  max-width: 100%;
-  align-items: center;
+.action-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-/* ------------------- 向下滑动动画 ------------------- */
+/* 向下滑动动画 */
 .slide-down-enter-from {
   opacity: 0;
-  transform: translateY(-20px);
+  transform: translate(-50%, -20px);
 }
+
 .slide-down-enter-active,
 .slide-down-leave-active {
   transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
+
 .slide-down-leave-to {
   opacity: 0;
-  transform: translateY(-20px);
+  transform: translate(-50%, -20px);
+}
+
+.slide-down-enter-to,
+.slide-down-leave-from {
+  transform: translateX(-50%);
 }
 </style>
