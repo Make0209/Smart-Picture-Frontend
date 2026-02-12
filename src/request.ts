@@ -6,7 +6,7 @@ const DEV_BASE_URL = "http://localhost:8080/api"
 const PROD_BASE_URL = '/api';
 
 const myAxios = axios.create({
-  baseURL: DEV_BASE_URL,
+  baseURL: PROD_BASE_URL,
   timeout: 60000,
 })
 
