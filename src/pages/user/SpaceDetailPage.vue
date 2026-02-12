@@ -6,10 +6,11 @@ import { listPictureVoByPage, searchPictureByColor } from '@/api/PictureControll
 import { formatSize } from '@/utils'
 import PictureList from '@/components/PictureList.vue'
 import PictureSearchForm from '@/components/PictureSearchForm.vue'
-import { EditOutlined, PlusOutlined } from '@ant-design/icons-vue'
+import { BarChartOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons-vue'
 import { SPACE_LEVEL_ENUM } from '@/constans/space.ts'
 import { ColorPicker } from 'vue3-colorpicker'
 import BatchEditPictureModal from '@/components/BatchEditPictureModal.vue'
+import { useRouter } from 'vue-router'
 
 const props = defineProps<{
   id: string | number
@@ -162,6 +163,16 @@ const doBatchEdit = () => {
     batchEditPictureModalRef.value.openModal()
   }
 }
+
+const router = useRouter()
+
+// 跳转到空间分析页面
+const goToSpaceAnalyze = () => {
+  router.push({
+    path: '/user/space_analyze',
+    query: { spaceId: props.id },
+  })
+}
 </script>
 <template>
   <div class="space-detail-container">
@@ -198,6 +209,15 @@ const doBatchEdit = () => {
             :onSuccess="onBatchEditPictureSuccess"
           />
           <a-button :icon="h(EditOutlined)" @click="doBatchEdit"> 批量编辑</a-button>
+
+          <a-button
+            type="primary"
+            ghost
+            :icon="h(BarChartOutlined)"
+            @click="goToSpaceAnalyze"
+          >
+            空间分析
+          </a-button>
 
           <a-button
             type="primary"

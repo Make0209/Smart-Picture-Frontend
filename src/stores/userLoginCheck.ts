@@ -21,11 +21,11 @@ export function useLoginCheck() {
       // 如果服务返回未登录状态
       if (response.data?.code === 40100) {
         stopHealthCheck()
-        loginUserStore.logout() // 清空本地登录状态
+        await loginUserStore.logout() // 清空本地和后端登录状态
 
-        // 直接跳转到主页
-        await router.replace('/')
         message.warning('登录已过期，请重新登录')
+        // 跳转到主页并刷新页面
+        window.location.href = '/'
       }
     } catch (error) {
       console.error('健康检查失败:', error)

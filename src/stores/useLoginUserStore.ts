@@ -1,7 +1,7 @@
 // useLoginUserStore.ts
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getLoginUser } from '@/api/UserController.ts'
+import { getLoginUser, userLogout } from '@/api/UserController.ts'
 
 export const useLoginUserStore = defineStore('loginUser', () => {
   const loginUser = ref<API.UserLoginVO>({
@@ -29,7 +29,13 @@ export const useLoginUserStore = defineStore('loginUser', () => {
   /**
    * 退出登录
    */
-  function logout() {
+  async function logout() {
+    // 调用后端登出接口，清除后端登录状态
+    try {
+      await userLogout()
+    } catch (e) {
+      console.warn('后端登出接口调用失败:', e)
+    }
     loginUser.value = { userName: '未登录' }
     localStorage.removeItem('token')
   }

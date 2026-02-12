@@ -122,11 +122,11 @@ const beforeUpload = (file: UploadProps['fileList'][number]) => {
   if (!isJpgOrPng) {
     message.error('不支持的图片格式！')
   }
-  const isLt2M = file.size / 1024 / 1024 < 2
-  if (!isLt2M) {
-    message.error('不能上传超过 2M 的图片！')
+  const isLt3M = file.size / 1024 / 1024 < 3
+  if (!isLt3M) {
+    message.error('不能上传超过 3M 的图片！')
   }
-  return isJpgOrPng && isLt2M
+  return isJpgOrPng && isLt3M
 }
 
 const handleChange = (info: any) => {
@@ -135,9 +135,9 @@ const handleChange = (info: any) => {
 
   const isJpgOrPng =
     file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp'
-  const isLt2M = file.size / 1024 / 1024 < 2
+  const isLt3M = file.size / 1024 / 1024 < 3
 
-  if (isJpgOrPng && isLt2M) {
+  if (isJpgOrPng && isLt3M) {
     selectedFile.value = file
     const reader = new FileReader()
     reader.onload = (e) => {

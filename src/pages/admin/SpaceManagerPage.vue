@@ -9,7 +9,12 @@
       </a-space>
     </a-flex>
 
-    <a-form layout="inline" :model="searchParams" @finish="doSearch" style="margin-bottom: 20px;margin-top: 10px">
+    <a-form
+      layout="inline"
+      :model="searchParams"
+      @finish="doSearch"
+      style="margin-bottom: 20px; margin-top: 10px"
+    >
       <a-form-item label="空间名称" name="spaceName">
         <a-input v-model:value="searchParams.spaceName" placeholder="请输入空间名称" allow-clear />
       </a-form-item>
@@ -91,21 +96,27 @@
         </template>
 
         <template v-else-if="column.key === 'action'">
-          <a-space wrap>
-            <a-button type="link" size="small" @click="openEditModal(record)">
-              <EditOutlined />
-              编辑
+          <a-space :size="4" wrap>
+            <a-button
+              type="link"
+              size="small"
+              :href="`/admin/space_analyze?spaceId=${record.id}`"
+              target="_blank"
+            >
+              <PieChartOutlined /> 分析
             </a-button>
+            <a-divider type="vertical" style="margin: 0" />
+            <a-button type="link" size="small" @click="openEditModal(record)">
+              <EditOutlined /> 编辑
+            </a-button>
+            <a-divider type="vertical" style="margin: 0" />
             <a-popconfirm
               title="确定要删除该空间吗？"
               ok-text="确定"
               cancel-text="取消"
               @confirm="doDelete(record.id)"
             >
-              <a-button type="link" danger size="small">
-                <DeleteOutlined />
-                删除
-              </a-button>
+              <a-button type="link" danger size="small"> <DeleteOutlined /> 删除 </a-button>
             </a-popconfirm>
           </a-space>
         </template>
@@ -178,7 +189,13 @@ import {
 import { SPACE_LEVEL_ENUM, SPACE_LEVEL_MAP, SPACE_LEVEL_OPTIONS } from '@/constans/space.ts'
 import { formatSize } from '@/utils'
 import dayjs from 'dayjs'
-import { DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons-vue'
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PieChartOutlined,
+  PlusOutlined,
+  SearchOutlined,
+} from '@ant-design/icons-vue'
 
 // --- 表格列定义 (优化样式) ---
 const columns = [

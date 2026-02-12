@@ -49,7 +49,8 @@ const current = ref<string[]>([])
  * - You can extend this mapping if other routes should be grouped under a menu item.
  */
 const getMenuKeyFromRoute = (path: string) => {
-  if (path.startsWith('/user/space')) {
+  // 只有空间详情页映射到我的空间菜单，其他页面使用实际路径
+  if (path.startsWith('/user/space/')) {
     return '/user/my_space'
   }
   // default: use path directly (root "/" or other exact paths)

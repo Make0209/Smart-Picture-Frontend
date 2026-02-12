@@ -53,6 +53,24 @@ declare namespace API {
     data?: PictureVO[]
   }
 
+  type BaseResponseListSpace = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: Space[]
+  }
+
+  type BaseResponseListSpaceCategoryAnalyzeVO = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: SpaceCategoryAnalyzeVO[]
+  }
+
   type BaseResponseListSpaceLevelVO = {
     /** 状态码 */
     code?: number
@@ -60,6 +78,33 @@ declare namespace API {
     message?: string
     /** 返回体 */
     data?: SpaceLevelVO[]
+  }
+
+  type BaseResponseListSpaceSizeAnalyzeVO = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: SpaceSizeAnalyzeVO[]
+  }
+
+  type BaseResponseListSpaceTagAnalyzeVO = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: SpaceTagAnalyzeVO[]
+  }
+
+  type BaseResponseListSpaceUserAnalyzeVO = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: SpaceUserAnalyzeVO[]
   }
 
   type BaseResponseLong = {
@@ -150,6 +195,15 @@ declare namespace API {
     message?: string
     /** 返回体 */
     data?: Space
+  }
+
+  type BaseResponseSpaceUsageAnalyzeVO = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: SpaceUsageAnalyzeVO
   }
 
   type BaseResponseSpaceVO = {
@@ -374,8 +428,8 @@ declare namespace API {
     bestQuality?: boolean
     limitImageSize?: boolean
     addWatermark?: boolean
-    xscale?: number
     yscale?: number
+    xscale?: number
     xScale?: number
     yScale?: number
   }
@@ -640,6 +694,24 @@ declare namespace API {
     spaceLevel?: number
   }
 
+  type SpaceCategoryAnalyzeDTO = {
+    /** 空间 ID */
+    spaceId?: number
+    /** 是否查询公共图库 */
+    queryPublic?: boolean
+    /** 全空间分析 */
+    queryAll?: boolean
+  }
+
+  type SpaceCategoryAnalyzeVO = {
+    /** 图片分类 */
+    category?: string
+    /** 图片数量 */
+    count?: number
+    /** 分类图片总大小 */
+    totalSize?: number
+  }
+
   type SpaceEditDTO = {
     /** 空间 id */
     id?: number
@@ -677,6 +749,43 @@ declare namespace API {
     spaceLevel?: number
   }
 
+  type SpaceRankAnalyzeDTO = {
+    /** 排名前 N 的空间 */
+    topN?: number
+  }
+
+  type SpaceSizeAnalyzeDTO = {
+    /** 空间 ID */
+    spaceId?: number
+    /** 是否查询公共图库 */
+    queryPublic?: boolean
+    /** 全空间分析 */
+    queryAll?: boolean
+  }
+
+  type SpaceSizeAnalyzeVO = {
+    /** 图片大小范围 */
+    sizeRange?: string
+    /** 图片数量 */
+    count?: number
+  }
+
+  type SpaceTagAnalyzeDTO = {
+    /** 空间 ID */
+    spaceId?: number
+    /** 是否查询公共图库 */
+    queryPublic?: boolean
+    /** 全空间分析 */
+    queryAll?: boolean
+  }
+
+  type SpaceTagAnalyzeVO = {
+    /** 标签名称 */
+    tag?: string
+    /** 使用次数 */
+    count?: number
+  }
+
   type SpaceUpdateDTO = {
     /** id */
     id?: number
@@ -688,6 +797,50 @@ declare namespace API {
     maxSize?: number
     /** 空间图片的最大数量 */
     maxCount?: number
+  }
+
+  type SpaceUsageAnalyzeDTO = {
+    /** 空间 ID */
+    spaceId?: number
+    /** 是否查询公共图库 */
+    queryPublic?: boolean
+    /** 全空间分析 */
+    queryAll?: boolean
+  }
+
+  type SpaceUsageAnalyzeVO = {
+    /** 已使用大小 */
+    usedSize?: number
+    /** 总大小 */
+    maxSize?: number
+    /** 空间使用比例 */
+    sizeUsageRatio?: number
+    /** 当前图片数量 */
+    usedCount?: number
+    /** 最大图片数量 */
+    maxCount?: number
+    /** 图片数量占比 */
+    countUsageRatio?: number
+  }
+
+  type SpaceUserAnalyzeDTO = {
+    /** 空间 ID */
+    spaceId?: number
+    /** 是否查询公共图库 */
+    queryPublic?: boolean
+    /** 全空间分析 */
+    queryAll?: boolean
+    /** 用户 ID */
+    userId?: number
+    /** 时间维度：day / week / month */
+    timeDimension?: string
+  }
+
+  type SpaceUserAnalyzeVO = {
+    /** 时间区间 */
+    period?: string
+    /** 上传数量 */
+    count?: number
   }
 
   type SpaceVO = {

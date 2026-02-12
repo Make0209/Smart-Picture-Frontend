@@ -9,11 +9,13 @@ import {
   LogoutOutlined,
   PictureTwoTone,
   CloudOutlined,
+  FundTwoTone,
 } from '@ant-design/icons-vue'
 import { type MenuProps, message } from 'ant-design-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
 import { userLogout } from '@/api/UserController.ts'
+import { a } from 'vite/dist/node/chunks/moduleRunnerTransport'
 
 const router = useRouter()
 const route = useRoute()
@@ -59,6 +61,12 @@ const originItems = [
     label: '空间管理',
     title: '空间管理',
   },
+  {
+    key: '/admin/space_analyze', // 需要 admin 权限
+    icon: () => h(FundTwoTone),
+    label: '图库分析',
+    title: '图库分析',
+  },
 ]
 
 const loginUserStore = useLoginUserStore()
@@ -96,6 +104,14 @@ const items = computed<MenuProps['items']>(() => filterMenus(originItems))
 
 // 路由跳转事件
 const doMenuClick = ({ key }: { key: string }) => {
+  // 图库分析跳转到全空间分析页面
+  if (key === '/admin/space_analyze') {
+    router.push({
+      path: '/admin/space_analyze',
+      query: { queryAll: '1' },
+    })
+    return
+  }
   router.push({
     path: key,
   })
@@ -105,7 +121,7 @@ async function handleLogout() {
   try {
     const res = await userLogout() // 注意 logout 是 async
     if (res) {
-      loginUserStore.logout()
+      await loginUserStore.logout()
       await router.replace('/')
       message.success('注销成功！')
     }
