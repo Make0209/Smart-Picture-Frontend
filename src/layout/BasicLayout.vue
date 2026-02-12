@@ -18,8 +18,15 @@
       </a-layout>
 
       <!-- 底部 Footer -->
+
       <a-layout-footer class="footer">
-        <a href="https://gitee.com/kefanM" target="_blank">云图库 by可凡</a>
+        <div class="footer-content">
+          <a href="https://gitee.com/kefanM" target="_blank" class="footer-link">
+            云图库 by可凡
+          </a>
+          <span class="divider">|</span>
+          <span class="备案号"> 备案号：蒙ICP备2026001194号</span>
+        </div>
       </a-layout-footer>
     </a-layout>
   </div>
