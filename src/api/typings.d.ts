@@ -107,6 +107,15 @@ declare namespace API {
     data?: SpaceUserAnalyzeVO[]
   }
 
+  type BaseResponseListSpaceUserVO = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: SpaceUserVO[]
+  }
+
   type BaseResponseLong = {
     /** 状态码 */
     code?: number
@@ -204,6 +213,15 @@ declare namespace API {
     message?: string
     /** 返回体 */
     data?: SpaceUsageAnalyzeVO
+  }
+
+  type BaseResponseSpaceUser = {
+    /** 状态码 */
+    code?: number
+    /** 响应信息 */
+    message?: string
+    /** 返回体 */
+    data?: SpaceUser
   }
 
   type BaseResponseSpaceVO = {
@@ -646,6 +664,8 @@ declare namespace API {
     thumbnailUrl?: string
     /** 图片主色调 */
     picColor?: string
+    /** 权限列表 */
+    permissionList?: string[]
   }
 
   type SearchPictureByColorDTO = {
@@ -685,6 +705,8 @@ declare namespace API {
     updateTime?: string
     /** 是否删除 */
     isDelete?: number
+    /** 空间类型：0-私有 1-团队 */
+    spaceType?: number
   }
 
   type SpaceAddDTO = {
@@ -692,6 +714,8 @@ declare namespace API {
     spaceName?: string
     /** 空间级别：0-普通版 1-专业版 2-旗舰版 */
     spaceLevel?: number
+    /** 空间类型：0-私有 1-团队 */
+    spaceType?: number
   }
 
   type SpaceCategoryAnalyzeDTO = {
@@ -747,6 +771,8 @@ declare namespace API {
     spaceName?: string
     /** 空间级别：0-普通版 1-专业版 2-旗舰版 */
     spaceLevel?: number
+    /** 空间类型：0-私有 1-团队 */
+    spaceType?: number
   }
 
   type SpaceRankAnalyzeDTO = {
@@ -823,6 +849,24 @@ declare namespace API {
     countUsageRatio?: number
   }
 
+  type SpaceUser = {
+    id?: number
+    spaceId?: number
+    userId?: number
+    spaceRole?: string
+    createTime?: string
+    updateTime?: string
+  }
+
+  type SpaceUserAddDTO = {
+    /** 空间 ID */
+    spaceId?: number
+    /** 用户 ID */
+    userId?: number
+    /** 空间角色：viewer/editor/admin */
+    spaceRole?: string
+  }
+
   type SpaceUserAnalyzeDTO = {
     /** 空间 ID */
     spaceId?: number
@@ -841,6 +885,36 @@ declare namespace API {
     period?: string
     /** 上传数量 */
     count?: number
+  }
+
+  type SpaceUserQueryDTO = {
+    /** ID */
+    id?: number
+    /** 空间 ID */
+    spaceId?: number
+    /** 用户 ID */
+    userId?: number
+    /** 空间角色：viewer/editor/admin */
+    spaceRole?: string
+  }
+
+  type SpaceUserVO = {
+    /** id */
+    id?: number
+    /** 空间 id */
+    spaceId?: number
+    /** 用户 id */
+    userId?: number
+    /** 空间角色：viewer/editor/admin */
+    spaceRole?: string
+    /** 创建时间 */
+    createTime?: string
+    /** 更新时间 */
+    updateTime?: string
+    /** 用户信息 */
+    user?: UserVO
+    /** 空间信息 */
+    space?: SpaceVO
   }
 
   type SpaceVO = {
@@ -868,6 +942,10 @@ declare namespace API {
     updateTime?: string
     /** 创建用户信息 */
     user?: UserVO
+    /** 空间类型：0-私有 1-团队 */
+    spaceType?: number
+    /** 权限列表 */
+    permissionList?: string[]
   }
 
   type TaskMetrics = {
@@ -948,6 +1026,8 @@ declare namespace API {
     updateTime?: string
     /** 用户token */
     token?: string
+    /** Sa-Token 空间权限 Token（用于团队空间权限校验） */
+    spaceToken?: string
   }
 
   type UserQueryDTO = {

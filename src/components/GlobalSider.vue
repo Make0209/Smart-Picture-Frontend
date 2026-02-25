@@ -28,6 +28,7 @@
 <script setup lang="ts">
 import {
   CloudTwoTone,
+  FlagTwoTone,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   PictureTwoTone,
@@ -35,6 +36,9 @@ import {
 import { computed, h, inject, ref, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
+import { SPACE_TYPE_ENUM } from '@/constans/space.ts'
+import { message } from 'ant-design-vue'
+import { listMyTeamSpace } from '@/api/spaceUserController.ts'
 
 const loginUserStore = useLoginUserStore()
 const router = useRouter()
@@ -45,19 +49,42 @@ const current = ref<string[]>([])
 
 /**
  * Map actual route path to menu item key.
- * - Any `/user/space/:id` route should highlight the "我的空间" menu item.
+ * - Any `/user/space/:id` route should highlight the "我的空间" menu item if it's personal space.
+ * - Any `/user/space/:id` route should highlight the corresponding team space menu item if it's team space.
+ * - Any `/user/add_space` route should highlight the "创建团队" menu item.
  * - You can extend this mapping if other routes should be grouped under a menu item.
  */
 const getMenuKeyFromRoute = (path: string) => {
-  // 只有空间详情页映射到我的空间菜单，其他页面使用实际路径
+  // 空间详情页处理
   if (path.startsWith('/user/space/')) {
-    return '/user/my_space'
+    // 提取空间ID
+    const pathParts = path.split('/');
+    const spaceId = pathParts[pathParts.length - 1];
+    
+    // 检查该空间ID是否在团队空间列表中
+    const isTeamSpace = teamSpaceList.value.some(spaceUser => 
+      String(spaceUser.spaceId) === spaceId
+    );
+    
+    // 如果是团队空间，则返回对应的空间路径
+    if (isTeamSpace) {
+      return path; // 返回精确匹配的路径，使对应的团队空间菜单高亮
+    }
+    
+    // 如果不是团队空间（即个人空间），则映射到"我的空间"
+    return '/user/my_space';
   }
+  
+  // 添加空间页面映射到创建团队菜单
+  if (path.startsWith('/user/add_space')) {
+    return '/user/add_space?type=' + SPACE_TYPE_ENUM.TEAM
+  }
+  
   // default: use path directly (root "/" or other exact paths)
   return path
 }
 
-const menuItems = computed(() => [
+const fixedMenuItems = computed(() => [
   {
     key: '/',
     label: '公共图库',
@@ -70,14 +97,63 @@ const menuItems = computed(() => [
     icon: h(CloudTwoTone),
     class: currentTheme.value === 'dark' ? 'dark-menu-item' : 'light-menu-item',
   },
+  {
+    key: '/user/add_space?type=' + SPACE_TYPE_ENUM.TEAM,
+    label: '创建团队',
+    icon: h(FlagTwoTone),
+    class: currentTheme.value === 'dark' ? 'dark-menu-item' : 'light-menu-item',
+  },
 ])
+
+const teamSpaceList = ref<API.SpaceUserVO[]>([])
+const menuItems = computed(() => {
+  // 没有团队空间，只展示固定菜单
+  if (teamSpaceList.value.length < 1) {
+    return fixedMenuItems.value
+  }
+  // 展示团队空间分组
+  const teamSpaceSubMenus = teamSpaceList.value.map((spaceUser) => {
+    const space = spaceUser.space
+    return {
+      key: '/user/space/' + spaceUser.spaceId,
+      label: space?.spaceName,
+    }
+  })
+  const teamSpaceMenuGroup = {
+    type: 'group',
+    label: '我的团队',
+    key: 'teamSpace',
+    children: teamSpaceSubMenus,
+  }
+  return [...fixedMenuItems.value, teamSpaceMenuGroup]
+})
+
+// 加载团队空间列表
+const fetchTeamSpaceList = async () => {
+  const res = await listMyTeamSpace()
+  if (res.data.code === 0 && res.data.data) {
+    teamSpaceList.value = res.data.data
+  } else {
+    message.error('加载我的团队空间失败，' + res.data.message)
+  }
+}
+
+/**
+ * 监听变量，改变时触发数据的重新加载
+ */
+watchEffect(() => {
+  // 登录才加载
+  if (loginUserStore.loginUser.id) {
+    fetchTeamSpaceList()
+  }
+})
 
 watchEffect(() => {
   current.value = [getMenuKeyFromRoute(route.path)]
 })
 
 const doMenuClick = ({ key }: { key: string }) => {
-  router.push({ path: key })
+  router.push(key)
 }
 
 const toggleCollapsed = () => {

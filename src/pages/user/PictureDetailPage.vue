@@ -15,7 +15,8 @@ import {
 } from '@ant-design/icons-vue'
 import ShareModal from '@/components/ShareModal.vue'
 import ImageCropper from '@/components/ImageCropper.vue'
-import ImageOutPainting from '@/components/ImageOutPainting.vue' // ⭐ 新增：引入图片编辑组件
+import ImageOutPainting from '@/components/ImageOutPainting.vue'
+import { SPACE_PERMISSION_ENUM } from '@/constans/space.ts' // ⭐ 新增：引入图片编辑组件
 
 const props = defineProps<{
   id: string | number
@@ -54,14 +55,14 @@ onMounted(() => {
 })
 
 // 是否具有编辑权限
-const canEdit = computed(() => {
-  const loginUser = loginUserStore.loginUser
-  if (!loginUser.id) {
-    return false
-  }
-  const user = picture.value.user || {}
-  return loginUser.id === user.id || loginUser.userRole === 'admin'
-})
+// const canEdit = computed(() => {
+//   const loginUser = loginUserStore.loginUser
+//   if (!loginUser.id) {
+//     return false
+//   }
+//   const user = picture.value.user || {}
+//   return loginUser.id === user.id || loginUser.userRole === 'admin'
+// })
 
 // 编辑
 const doEdit = () => {
@@ -159,6 +160,16 @@ const onOutPaintingSuccess = (newPicture: API.PictureVO) => {
   // 扩图后，通常会更新原图或返回新图，这里我们刷新当前页面数据
   picture.value = { ...picture.value, ...newPicture }
 }
+// 通用权限检查函数
+function createPermissionChecker(permission: string) {
+  return computed(() => {
+    return (picture.value.permissionList ?? []).includes(permission)
+  })
+}
+
+// 定义权限检查
+const canEdit = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_EDIT)
+const canDelete = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_DELETE)
 </script>
 
 <template>
@@ -221,37 +232,31 @@ const onOutPaintingSuccess = (newPicture: API.PictureVO) => {
 
           <div class="action-group">
             <a-button type="primary" size="large" block class="major-btn" @click="doDownload">
-              <template #icon><DownloadOutlined /></template>
-              免费下载
+              <DownloadOutlined />免费下载
             </a-button>
 
             <div class="minor-ops">
               <a-button class="op-btn" @click="doShare">
-                <template #icon><ShareAltOutlined /></template>
-                分享
+                <ShareAltOutlined />分享
               </a-button>
 
               <template v-if="canEdit">
                 <!-- ⭐ 新增：编辑图片按钮 -->
                 <a-button class="op-btn" @click="doEditPicture">
-                  <template #icon><ScissorOutlined /></template>
-                  编辑图片
+                  <ScissorOutlined />编辑图片
                 </a-button>
 
                 <a-button class="op-btn" @click="doEdit">
-                  <template #icon><EditOutlined /></template>
-                  编辑信息
+                  <EditOutlined />编辑信息
                 </a-button>
 
                 <a-button class="op-btn" @click="doOutPainting">
-                  <template #icon><ExpandOutlined /></template>
-                  AI 扩图
+                  <ExpandOutlined />AI 扩图
                 </a-button>
 
                 <a-popconfirm title="确定删除？" @confirm="doDelete">
-                  <a-button class="op-btn" danger ghost>
-                    <template #icon><DeleteOutlined /></template>
-                    删除
+                  <a-button class="op-btn" danger ghost v-if="canDelete">
+                    <DeleteOutlined />删除
                   </a-button>
                 </a-popconfirm>
               </template>
@@ -395,7 +400,6 @@ const onOutPaintingSuccess = (newPicture: API.PictureVO) => {
   justify-content: center;
   height: 40px;
   border-radius: 8px;
-  gap: 6px;
 }
 
 .op-btn :deep(span) {
@@ -404,7 +408,7 @@ const onOutPaintingSuccess = (newPicture: API.PictureVO) => {
 }
 
 .op-btn :deep(.anticon) {
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1;
 }
 

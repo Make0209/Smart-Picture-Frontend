@@ -30,6 +30,16 @@
       <a-form-item label="用户 ID" name="userId">
         <a-input v-model:value="searchParams.userId" placeholder="请输入用户 ID" allow-clear />
       </a-form-item>
+
+      <a-form-item label="空间类别" name="spaceType">
+        <a-select
+          v-model:value="searchParams.spaceType"
+          :options="SPACE_TYPE_OPTIONS"
+          placeholder="请输入空间类别"
+          style="min-width: 180px"
+          allow-clear
+        />
+      </a-form-item>
       <a-form-item>
         <a-button type="primary" html-type="submit"><SearchOutlined /> 搜索</a-button>
       </a-form-item>
@@ -48,6 +58,10 @@
           <a-tag :color="getSpaceLevelColor(record.spaceLevel)">
             {{ SPACE_LEVEL_MAP[record.spaceLevel] }}
           </a-tag>
+        </template>
+        <!-- 空间类别 -->
+        <template v-if="column.dataIndex === 'spaceType'">
+          <a-tag>{{ SPACE_TYPE_MAP[record.spaceType] }}</a-tag>
         </template>
 
         <template v-if="column.dataIndex === 'spaceUseInfo'">
@@ -186,7 +200,13 @@ import {
   listSpaceLevel,
   updateSpace,
 } from '@/api/SpaceController.ts'
-import { SPACE_LEVEL_ENUM, SPACE_LEVEL_MAP, SPACE_LEVEL_OPTIONS } from '@/constans/space.ts'
+import {
+  SPACE_LEVEL_ENUM,
+  SPACE_LEVEL_MAP,
+  SPACE_LEVEL_OPTIONS,
+  SPACE_TYPE_MAP,
+  SPACE_TYPE_OPTIONS,
+} from '@/constans/space.ts'
 import { formatSize } from '@/utils'
 import dayjs from 'dayjs'
 import {
@@ -219,6 +239,12 @@ const columns = [
     width: 100,
   },
   {
+    title: '空间类别',
+    dataIndex: 'spaceType',
+    align: 'center',
+    width: 100,
+  },
+  {
     title: '使用情况',
     dataIndex: 'spaceUseInfo',
     align: 'center',
@@ -234,13 +260,13 @@ const columns = [
     title: '创建时间',
     dataIndex: 'createTime',
     align: 'center',
-    width: 160,
+    width: 140,
   },
   {
     title: '编辑时间',
     dataIndex: 'editTime',
     align: 'center',
-    width: 160,
+    width: 140,
   },
   {
     title: '操作',

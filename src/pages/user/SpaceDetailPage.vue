@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { h, onMounted, ref } from 'vue'
+import { computed, h, onMounted, ref, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import { getSpaceVoById } from '@/api/SpaceController.ts'
 import { listPictureVoByPage, searchPictureByColor } from '@/api/PictureController.ts'
 import { formatSize } from '@/utils'
 import PictureList from '@/components/PictureList.vue'
 import PictureSearchForm from '@/components/PictureSearchForm.vue'
-import { BarChartOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons-vue'
-import { SPACE_LEVEL_ENUM } from '@/constans/space.ts'
+import { BarChartOutlined, EditOutlined, PlusOutlined, TeamOutlined } from '@ant-design/icons-vue'
+import { SPACE_LEVEL_ENUM, SPACE_PERMISSION_ENUM } from '@/constans/space.ts'
 import { ColorPicker } from 'vue3-colorpicker'
 import BatchEditPictureModal from '@/components/BatchEditPictureModal.vue'
 import { useRouter } from 'vue-router'
@@ -36,6 +36,22 @@ const fetchSpaceDetail = async () => {
 onMounted(() => {
   fetchSpaceDetail()
 })
+
+// 监听props.id的变化，当空间ID改变时重新获取数据
+watch(
+  () => props.id,
+  async (newId, oldId) => {
+    if (newId !== oldId) {
+      // 清空现有数据
+      space.value = {}
+      dataList.value = []
+      // 重新获取空间详情和图片列表
+      await fetchSpaceDetail()
+      await fetchData()
+    }
+  },
+  { immediate: false },
+)
 
 // 数据
 const dataList = ref([])
@@ -173,6 +189,19 @@ const goToSpaceAnalyze = () => {
     query: { spaceId: props.id },
   })
 }
+
+// 通用权限检查函数
+function createPermissionChecker(permission: string) {
+  return computed(() => {
+    return (space.value.permissionList ?? []).includes(permission)
+  })
+}
+
+// 定义权限检查
+const canManageSpaceUser = createPermissionChecker(SPACE_PERMISSION_ENUM.SPACE_USER_MANAGE)
+const canUploadPicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_UPLOAD)
+const canEditPicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_EDIT)
+const canDeletePicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_DELETE)
 </script>
 <template>
   <div class="space-detail-container">
@@ -208,18 +237,27 @@ const goToSpaceAnalyze = () => {
             :pictureList="dataList"
             :onSuccess="onBatchEditPictureSuccess"
           />
-          <a-button :icon="h(EditOutlined)" @click="doBatchEdit"> 批量编辑</a-button>
+          <a-button :icon="h(EditOutlined)" @click="doBatchEdit" v-if="canEditPicture">
+            批量编辑</a-button
+          >
 
           <a-button
+            v-if="canManageSpaceUser"
             type="primary"
             ghost
-            :icon="h(BarChartOutlined)"
-            @click="goToSpaceAnalyze"
+            :icon="h(TeamOutlined)"
+            :href="`/user/spaceUserManage/${id}`"
+            target="_blank"
           >
+            成员管理
+          </a-button>
+
+          <a-button type="primary" ghost :icon="h(BarChartOutlined)" @click="goToSpaceAnalyze">
             空间分析
           </a-button>
 
           <a-button
+            v-if="canUploadPicture"
             type="primary"
             :href="`/user/add_picture?spaceId=${id}`"
             target="_blank"
@@ -239,7 +277,14 @@ const goToSpaceAnalyze = () => {
     </a-form-item>
 
     <div class="content-list">
-      <PictureList :dataList="dataList" :loading="loading" showOp :onReload="fetchData" />
+      <PictureList
+        :dataList="dataList"
+        :loading="loading"
+        showOp
+        :onReload="fetchData"
+        :canEdit="canEditPicture"
+        :canDelete="canDeletePicture"
+      />
     </div>
 
     <div class="pagination-footer">

@@ -20,9 +20,13 @@ export const useLoginUserStore = defineStore('loginUser', () => {
 
   function setLoginUser(newLoginUser: any) {
     loginUser.value = newLoginUser
-    // 保存 token 到 localStorage
+    // 保存 JWT token 到 localStorage
     if (newLoginUser.token) {
       localStorage.setItem('token', newLoginUser.token)
+    }
+    // 保存 Sa-Token 空间权限 token 到 localStorage
+    if (newLoginUser.spaceToken) {
+      localStorage.setItem('spaceToken', newLoginUser.spaceToken)
     }
   }
 
@@ -38,6 +42,7 @@ export const useLoginUserStore = defineStore('loginUser', () => {
     }
     loginUser.value = { userName: '未登录' }
     localStorage.removeItem('token')
+    localStorage.removeItem('spaceToken')
   }
 
   return { loginUser, setLoginUser, fetchLoginUser, logout }

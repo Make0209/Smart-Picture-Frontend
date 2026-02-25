@@ -56,13 +56,13 @@
                   </a-tooltip>
                 </div>
 
-                <div class="action-item" @click="(e) => doEdit(picture, e)">
+                <div class="action-item" @click="(e) => doEdit(picture, e)" v-if="canEdit">
                   <a-tooltip title="编辑">
                     <edit-outlined />
                   </a-tooltip>
                 </div>
 
-                <div class="action-item" @click="(e) => e.stopPropagation()">
+                <div class="action-item" @click="(e) => e.stopPropagation()" v-if="canDelete">
                   <a-popconfirm
                     title="确定删除这张图片吗？"
                     ok-text="是"
@@ -106,11 +106,16 @@ interface Props {
   loading?: boolean
   showOp?: boolean
   onReload?: () => void
+  canEdit?: boolean
+  canDelete?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   dataList: () => [],
   loading: false,
+  showOp: false,
+  canEdit: false,
+  canDelete: false,
 })
 
 const router = useRouter()

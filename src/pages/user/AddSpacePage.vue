@@ -2,7 +2,7 @@
   <div id="addSpacePage">
     <a-row justify="center">
       <a-col :xs="24" :sm="20" :md="16" :lg="12">
-        <a-card :title="isEdit ? '修改空间信息' : '创建私有空间'" class="main-card">
+        <a-card :title="cardTitle" class="main-card">
           <a-form layout="vertical" :model="formData" @finish="handleSubmit">
             <a-form-item
               label="空间名称"
@@ -80,7 +80,12 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { addSpace, listSpaceLevel, getSpaceVoById, updateSpace } from '@/api/SpaceController'
 import { useRoute, useRouter } from 'vue-router'
-import { SPACE_LEVEL_ENUM, SPACE_LEVEL_OPTIONS } from '@/constans/space'
+import {
+  SPACE_LEVEL_ENUM,
+  SPACE_LEVEL_OPTIONS,
+  SPACE_TYPE_ENUM,
+  SPACE_TYPE_MAP,
+} from '@/constans/space'
 import { formatSize } from '@/utils'
 
 const router = useRouter()
@@ -130,7 +135,7 @@ const handleSubmit = async () => {
         ...formData,
       })
     } else {
-      res = await addSpace(formData)
+      res = await addSpace({ ...formData, spaceType: spaceType.value })
     }
 
     if (res.data.code === 0) {
@@ -148,6 +153,23 @@ onMounted(() => {
   fetchSpaceLevelList()
   getOldSpace()
 })
+
+// 空间类别
+const spaceType = computed(() => {
+  if (route.query?.type) {
+    return Number(route.query.type)
+  }
+  return SPACE_TYPE_ENUM.PRIVATE
+})
+
+// 动态标题
+const cardTitle = computed(() => {
+  if (isEdit.value) {
+    return '修改空间信息'
+  }
+  return `创建${SPACE_TYPE_MAP[spaceType.value]}`
+})
+
 </script>
 
 <style scoped>
