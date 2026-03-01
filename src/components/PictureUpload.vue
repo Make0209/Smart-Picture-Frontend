@@ -64,6 +64,7 @@
       :imageUrl="previewUrl"
       :picture="picture"
       :spaceId="spaceId"
+      :space="space"
       :onSuccess="onEditSuccess"
     />
 
@@ -78,7 +79,7 @@
 </template>
 
 <script lang="ts" setup>
-import { h, ref, watch } from 'vue'
+import { h, ref, watch, watchEffect } from 'vue'
 import {
   PlusOutlined,
   LoadingOutlined,
@@ -92,6 +93,7 @@ import type { UploadProps } from 'ant-design-vue'
 import { uploadPicture } from '@/api/PictureController.ts'
 import ImageCropper from '@/components/ImageCropper.vue'
 import ImageOutPainting from '@/components/ImageOutPainting.vue'
+import { getSpaceVoById } from '@/api/SpaceController.ts'
 
 const loading = ref<boolean>(false)
 const selectedFile = ref<File | null>(null)
@@ -212,6 +214,25 @@ const doImagePainting = () => {
 const onEditSuccess = (newPicture: API.PictureVO) => {
   props.onSuccess?.(newPicture)
 }
+
+const space = ref<API.SpaceVO>()
+
+// 获取空间信息
+const fetchSpace = async () => {
+  // 获取数据
+  if (spaceId.value) {
+    const res = await getSpaceVoById({
+      id: spaceId.value,
+    })
+    if (res.data.code === 0 && res.data.data) {
+      space.value = res.data.data
+    }
+  }
+}
+
+watchEffect(() => {
+  fetchSpace()
+})
 </script>
 
 <style scoped>

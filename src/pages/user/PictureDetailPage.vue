@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import { deletePicture, getPictureVoById } from '@/api/PictureController.ts'
 import { downloadImage } from '@/utils'
@@ -9,14 +9,15 @@ import {
   DeleteOutlined,
   DownloadOutlined,
   EditOutlined,
-  ShareAltOutlined,
-  ScissorOutlined, // ⭐ 新增：编辑图片图标
   ExpandOutlined,
+  ScissorOutlined,
+  ShareAltOutlined,
 } from '@ant-design/icons-vue'
 import ShareModal from '@/components/ShareModal.vue'
 import ImageCropper from '@/components/ImageCropper.vue'
 import ImageOutPainting from '@/components/ImageOutPainting.vue'
-import { SPACE_PERMISSION_ENUM } from '@/constans/space.ts' // ⭐ 新增：引入图片编辑组件
+import { SPACE_PERMISSION_ENUM } from '@/constans/space.ts'
+import { getSpaceVoById } from '@/api/SpaceController.ts' // ⭐ 新增：引入图片编辑组件
 
 const props = defineProps<{
   id: string | number
@@ -26,7 +27,6 @@ const router = useRouter()
 const picture = ref<API.PictureVO>({})
 const loginUserStore = useLoginUserStore()
 
-// 获取图片详情
 const fetchPictureDetail = async () => {
   try {
     const res = await getPictureVoById(<API.getPictureVOByIdParams>{
@@ -34,8 +34,11 @@ const fetchPictureDetail = async () => {
     })
     if (res.data.code === 0 && res.data.data) {
       picture.value = res.data.data
-    } else {
-      message.error('获取图片详情失败，' + res.data.message)
+      if (picture.value.spaceId) {
+        await fetchSpace()
+      } else {
+        console.warn('spaceId 为空，不请求空间信息')
+      }
     }
   } catch (e: any) {
     message.error('获取图片详情失败：' + e.message)
@@ -170,6 +173,23 @@ function createPermissionChecker(permission: string) {
 // 定义权限检查
 const canEdit = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_EDIT)
 const canDelete = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_DELETE)
+
+const space = ref<API.SpaceVO>()
+
+// ★ 必须加这一行，否则下面的 if (spaceId.value) 会报 ReferenceError
+const spaceId = computed(() => picture.value.spaceId)
+
+const fetchSpace = async () => {
+  console.log('fetchSpace 被调用，spaceId:', picture.value.spaceId)
+  try {
+    const res = await getSpaceVoById({ id: picture.value.spaceId as number })
+    if (res.data.code === 0 && res.data.data) {
+      space.value = res.data.data
+    }
+  } catch (e) {
+    console.error('fetchSpace 出错:', e)
+  }
+}
 </script>
 
 <template>
@@ -236,9 +256,7 @@ const canDelete = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_DELETE)
             </a-button>
 
             <div class="minor-ops">
-              <a-button class="op-btn" @click="doShare">
-                <ShareAltOutlined />分享
-              </a-button>
+              <a-button class="op-btn" @click="doShare"> <ShareAltOutlined />分享 </a-button>
 
               <template v-if="canEdit">
                 <!-- ⭐ 新增：编辑图片按钮 -->
@@ -246,9 +264,7 @@ const canDelete = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_DELETE)
                   <ScissorOutlined />编辑图片
                 </a-button>
 
-                <a-button class="op-btn" @click="doEdit">
-                  <EditOutlined />编辑信息
-                </a-button>
+                <a-button class="op-btn" @click="doEdit"> <EditOutlined />编辑信息 </a-button>
 
                 <a-button class="op-btn" @click="doOutPainting">
                   <ExpandOutlined />AI 扩图
@@ -274,6 +290,7 @@ const canDelete = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_DELETE)
       :imageUrl="picture.url"
       :picture="picture"
       :spaceId="picture.spaceId"
+      :space="space"
       :onSuccess="onEditSuccess"
     />
     <ImageOutPainting

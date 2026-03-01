@@ -233,7 +233,7 @@ const canDeletePicture = createPermissionChecker(SPACE_PERMISSION_ENUM.PICTURE_D
 
           <BatchEditPictureModal
             ref="batchEditPictureModalRef"
-            :spaceId="id"
+            :spaceId="String(id)"
             :pictureList="dataList"
             :onSuccess="onBatchEditPictureSuccess"
           />

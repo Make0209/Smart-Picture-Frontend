@@ -666,6 +666,8 @@ declare namespace API {
     picColor?: string
     /** 权限列表 */
     permissionList?: string[]
+    /** 空间 id */
+    spaceId?: number
   }
 
   type SearchPictureByColorDTO = {
